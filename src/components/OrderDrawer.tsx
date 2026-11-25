@@ -2,13 +2,30 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Minus, Plus, ShoppingBag, Store, Trash2, Truck, X } from "lucide-react";
-import { BRANCHES, COPY, type Lang, type MenuItem } from "@/data/halaburger";
+import {
+  CheckCircle2,
+  ExternalLink,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Store,
+  Trash2,
+  Truck,
+  X,
+} from "lucide-react";
+import {
+  BRAND_ASSETS,
+  COPY,
+  type Branch,
+  type Lang,
+  type MenuItem,
+  type MenuModifierOption,
+} from "@/data/halaburger";
 
 export interface CartEntry {
   key: string;
   item: MenuItem;
-  isCombo: boolean;
+  selectedOptions: MenuModifierOption[];
   extraSauce: boolean;
   unitPrice: number;
   quantity: number;
@@ -19,6 +36,8 @@ interface OrderDrawerProps {
   onClose: () => void;
   lang: Lang;
   items: CartEntry[];
+  branches: Branch[];
+  activeBranch?: Branch;
   fulfillment: "pickup" | "delivery";
   onChangeFulfillment: (mode: "pickup" | "delivery") => void;
   selectedBranchId: string;
@@ -32,6 +51,8 @@ export function OrderDrawer({
   onClose,
   lang,
   items,
+  branches,
+  activeBranch,
   fulfillment,
   onChangeFulfillment,
   selectedBranchId,
@@ -41,8 +62,14 @@ export function OrderDrawer({
 }: OrderDrawerProps) {
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
 
-  const subtotal = items.reduce((sum, entry) => sum + entry.unitPrice * entry.quantity, 0);
+  const subtotal = Number(
+    items.reduce((sum, entry) => sum + entry.unitPrice * entry.quantity, 0).toFixed(2)
+  );
+  const deliveryFee = fulfillment === "delivery" ? Number(activeBranch?.deliveryFee ?? 9) : 0;
+  const total = Number((subtotal + deliveryFee).toFixed(2));
   const cashbackReward = (subtotal * 0.15).toFixed(2);
+  const minOrder = Number(activeBranch?.minOrder ?? 44);
+  const belowMinOrder = fulfillment === "delivery" && subtotal > 0 && subtotal < minOrder;
 
   const handleCheckout = () => {
     const code = `HLB-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -81,7 +108,7 @@ export function OrderDrawer({
               <button
                 type="button"
                 onClick={closeAll}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#FAFAFA] text-[#333333] hover:bg-[#EEEEEE]"
+                className="inline-flex h-9 w-9 items-center justify-center bg-[#FAFAFA] text-[#333333] hover:bg-[#EEEEEE]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -92,7 +119,7 @@ export function OrderDrawer({
                 <button
                   type="button"
                   onClick={() => onChangeFulfillment("pickup")}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-full border py-2.5 text-xs font-black uppercase tracking-wider transition ${
+                  className={`inline-flex items-center justify-center gap-1.5 border py-2.5 text-xs font-black uppercase tracking-wider transition ${
                     fulfillment === "pickup"
                       ? "border-[#111111] bg-[#FDBE13] text-[#111111]"
                       : "border-[#DDDDDD] bg-white text-[#555555]"
@@ -104,7 +131,7 @@ export function OrderDrawer({
                 <button
                   type="button"
                   onClick={() => onChangeFulfillment("delivery")}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-full border py-2.5 text-xs font-black uppercase tracking-wider transition ${
+                  className={`inline-flex items-center justify-center gap-1.5 border py-2.5 text-xs font-black uppercase tracking-wider transition ${
                     fulfillment === "delivery"
                       ? "border-[#111111] bg-[#FDBE13] text-[#111111]"
                       : "border-[#DDDDDD] bg-white text-[#555555]"
@@ -115,19 +142,17 @@ export function OrderDrawer({
                 </button>
               </div>
 
-              {fulfillment === "pickup" && (
-                <select
-                  value={selectedBranchId}
-                  onChange={(e) => onSelectBranchId(e.target.value)}
-                  className="mt-2.5 w-full rounded-xl border border-[#DDDDDD] bg-white px-3 py-2 text-xs font-bold text-[#111111]"
-                >
-                  {BRANCHES.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.zone[lang]} — {b.name[lang]}
-                    </option>
-                  ))}
-                </select>
-              )}
+              <select
+                value={selectedBranchId}
+                onChange={(e) => onSelectBranchId(e.target.value)}
+                className="mt-2.5 w-full border border-[#DDDDDD] bg-white px-3 py-2 text-xs font-bold text-[#111111]"
+              >
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.zone[lang]} — {b.name[lang]}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="flex-1 overflow-y-auto px-6 py-5">
@@ -146,7 +171,7 @@ export function OrderDrawer({
                   <button
                     type="button"
                     onClick={closeAll}
-                    className="mt-6 rounded-full bg-[#111111] px-6 py-3 text-xs font-black uppercase tracking-wider text-[#FDBE13]"
+                    className="mt-6 bg-[#111111] px-6 py-3 text-xs font-black uppercase tracking-wider text-[#FDBE13]"
                   >
                     {lang === "ar" ? "العودة للقائمة" : "Back to Menu"}
                   </button>
@@ -161,36 +186,31 @@ export function OrderDrawer({
                   {items.map((entry) => (
                     <div
                       key={entry.key}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-[#EEEEEE] bg-[#FAFAFA] p-3.5"
+                      className="flex items-center justify-between gap-3 border border-[#EEEEEE] bg-[#FAFAFA] p-3.5"
                     >
                       <div>
                         <h4 className="text-sm font-extrabold uppercase text-[#111111]">
                           {entry.item.name[lang]}
                         </h4>
-                        <p className="mt-0.5 text-[11px] text-[#666666]">
-                          {entry.isCombo
-                            ? lang === "ar"
-                              ? "وجبة كاملة"
-                              : "Meal Combo"
-                            : lang === "ar"
-                              ? "ساندويتش فقط"
-                              : "Single"}
-                          {entry.extraSauce
-                            ? lang === "ar"
-                              ? " • + صوص هلا"
-                              : " • + Hala Sauce"
-                            : ""}
-                        </p>
+                        {(entry.selectedOptions.length > 0 || entry.extraSauce) && (
+                          <p className="mt-0.5 text-[11px] text-[#666666]">
+                            {entry.selectedOptions.map((o) => o.name[lang]).join(" • ")}
+                            {entry.extraSauce
+                              ? (entry.selectedOptions.length > 0 ? " • " : "") +
+                                (lang === "ar" ? "+ صوص هلا" : "+ Hala Sauce")
+                              : ""}
+                          </p>
+                        )}
                         <div className="mt-1 text-xs font-black text-[#9A6F00]">
-                          {entry.unitPrice * entry.quantity} {COPY.menu.sar[lang]}
+                          {(entry.unitPrice * entry.quantity).toFixed(2)} {COPY.menu.sar[lang]}
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 rounded-full border border-[#EEEEEE] bg-white p-1">
+                      <div className="flex items-center gap-2 border border-[#EEEEEE] bg-white p-1">
                         <button
                           type="button"
                           onClick={() => onUpdateQty(entry.key, -1)}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#FAFAFA] text-[#111111]"
+                          className="inline-flex h-7 w-7 items-center justify-center bg-[#FAFAFA] text-[#111111]"
                         >
                           {entry.quantity === 1 ? (
                             <Trash2 className="h-3.5 w-3.5 text-rose-600" />
@@ -204,7 +224,7 @@ export function OrderDrawer({
                         <button
                           type="button"
                           onClick={() => onUpdateQty(entry.key, 1)}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#111111] text-white"
+                          className="inline-flex h-7 w-7 items-center justify-center bg-[#111111] text-white"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -217,25 +237,60 @@ export function OrderDrawer({
 
             {items.length > 0 && !orderNumber && (
               <div className="border-t border-[#EEEEEE] bg-white p-6">
+                {belowMinOrder && (
+                  <div className="mb-3 border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-900">
+                    {COPY.cart.minOrderWarn[lang]} {minOrder} {COPY.menu.sar[lang]}
+                  </div>
+                )}
+
                 <div className="flex items-center justify-between text-xs font-semibold text-[#9A6F00]">
                   <span>{COPY.cart.cashbackHint[lang]}</span>
                   <span className="font-black">
                     +{cashbackReward} {COPY.menu.sar[lang]}
                   </span>
                 </div>
-                <div className="mt-2 flex items-center justify-between text-sm">
-                  <span className="font-semibold text-[#666666]">{COPY.cart.subtotal[lang]}</span>
-                  <span className="text-xl font-black text-[#111111]">
+
+                <div className="mt-2 flex items-center justify-between text-xs text-[#666666]">
+                  <span>{COPY.cart.subtotal[lang]}</span>
+                  <span>
                     {subtotal} {COPY.menu.sar[lang]}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleCheckout}
-                  className="mt-4 w-full rounded-full bg-[#FDBE13] py-3.5 text-xs font-black uppercase tracking-wider text-[#111111] shadow-lg shadow-[#FDBE13]/25 transition hover:bg-[#e5aa09]"
-                >
-                  {COPY.cart.checkout[lang]}
-                </button>
+
+                {fulfillment === "delivery" && (
+                  <div className="mt-1 flex items-center justify-between text-xs text-[#666666]">
+                    <span>{COPY.cart.deliveryFee[lang]}</span>
+                    <span>
+                      {deliveryFee} {COPY.menu.sar[lang]}
+                    </span>
+                  </div>
+                )}
+
+                <div className="mt-2 flex items-center justify-between border-t border-[#F2F2F2] pt-2 text-sm">
+                  <span className="font-bold text-[#111111]">{COPY.cart.total[lang]}</span>
+                  <span className="text-xl font-black text-[#111111]">
+                    {total} {COPY.menu.sar[lang]}
+                  </span>
+                </div>
+
+                <div className="mt-4 space-y-2">
+                  <a
+                    href={BRAND_ASSETS.takerStoreUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex w-full items-center justify-center gap-2 bg-[#FDBE13] py-3.5 text-xs font-black uppercase tracking-wider text-[#111111] transition hover:bg-[#e5aa09]"
+                  >
+                    <span>{COPY.cart.officialCheckout[lang]}</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCheckout}
+                    className="w-full border border-[#111111] bg-white py-2.5 text-[11px] font-black uppercase tracking-wider text-[#111111] transition hover:bg-[#111111] hover:text-white"
+                  >
+                    {COPY.cart.checkout[lang]}
+                  </button>
+                </div>
               </div>
             )}
           </motion.div>

@@ -1,16 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  output: "export",
+  trailingSlash: true,
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.taker.io",
-        pathname: "/halaburger/**",
-      },
-    ],
+    unoptimized: true,
   },
   turbopack: {
     rules: {

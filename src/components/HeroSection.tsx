@@ -2,163 +2,171 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ExternalLink, Flame, Plus, Sparkles } from "lucide-react";
-import { BRAND_ASSETS, COPY, MENU_ITEMS, type Lang, type MenuItem } from "@/data/halaburger";
+import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
+import { BRAND_ASSETS, COPY, type Branch, type Lang, type MenuItem } from "@/data/halaburger";
 import { AnimatedCounter } from "./MotionPrimitives";
 
 interface HeroSectionProps {
   lang: Lang;
+  items: MenuItem[];
+  branches: Branch[];
+  dataSource: "taker" | "fallback";
   onQuickAdd: (item: MenuItem) => void;
 }
 
-export function HeroSection({ lang, onQuickAdd }: HeroSectionProps) {
-  const featured = MENU_ITEMS[0]; // Hala Smash
+export function HeroSection({
+  lang,
+  items,
+  branches,
+  dataSource,
+  onQuickAdd,
+}: HeroSectionProps) {
+  const featured =
+    items.find((i) => i.name.en.toLowerCase().includes("hala smash")) ??
+    items.find((i) => i.name.en.toLowerCase().includes("smash hala")) ??
+    items[0];
   const ArrowIcon = lang === "ar" ? ArrowLeft : ArrowRight;
-  const marqueeList = COPY.marquee[lang];
+  const openCount = branches.filter((b) => b.workingNow).length;
+
+  const stats = [
+    {
+      id: "branches",
+      numeric: branches.length || 10,
+      suffix: "",
+      label: COPY.hero.statsLabels.branches[lang],
+    },
+    {
+      id: "founded",
+      numeric: 2015,
+      suffix: "",
+      label: COPY.hero.statsLabels.founded[lang],
+    },
+    {
+      id: "cashback",
+      numeric: 15,
+      suffix: "%",
+      label: COPY.hero.statsLabels.cashback[lang],
+    },
+    {
+      id: "items",
+      numeric: items.length || 30,
+      suffix: "+",
+      label: COPY.hero.statsLabels.menuItems[lang],
+    },
+  ];
 
   return (
     <>
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#111111] via-[#19160E] to-[#111111] text-white">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-24 start-1/3 h-[560px] w-[560px] -translate-x-1/2 rounded-full bg-[#FDBE13]/20 blur-[140px]"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-32 end-10 h-[420px] w-[420px] rounded-full bg-[#FDBE13]/15 blur-[130px]"
-        />
-
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
+      <section className="bg-[#FFFCF2] text-[#111111]">
+        <div className="mx-auto grid min-h-[680px] max-w-[1440px] items-center gap-10 px-5 py-12 lg:grid-cols-2 lg:px-16 lg:py-0">
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-6 lg:col-span-7"
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#FDBE13]/40 bg-[#FDBE13]/15 px-4 py-1.5 text-[11px] font-black uppercase tracking-[1.2px] text-[#FDBE13] backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5 text-[#FDBE13]" />
+            <div className="mb-7 inline-flex flex-wrap items-center gap-2 bg-[#FDBE13] px-4 py-1.5 text-xs font-extrabold uppercase tracking-[2px] text-[#111111]">
               <span>{COPY.hero.pill[lang]}</span>
+              {branches.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 border-s border-[#111111]/25 ps-2">
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      dataSource === "taker" && openCount > 0 ? "bg-emerald-700" : "bg-[#111111]"
+                    }`}
+                  />
+                  {openCount}/{branches.length} {lang === "ar" ? "فروع مفتوحة" : "OPEN"}
+                </span>
+              )}
             </div>
 
-            <h1 className="text-5xl font-black uppercase leading-[0.95] tracking-tight sm:text-7xl lg:text-[88px]">
-              <span className="block text-white">{COPY.hero.titleLine1[lang]}</span>
-              <span className="mt-1 block text-[#FDBE13]">{COPY.hero.titleHighlight[lang]}</span>
+            <h1 className="mb-7 text-6xl font-black uppercase leading-[0.95] tracking-tight sm:text-7xl lg:text-[96px]">
+              <span className="block text-[#111111]">{COPY.hero.titleLine1[lang]}</span>
+              <span className="block text-[#E0A300]">{COPY.hero.titleHighlight[lang]}</span>
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-zinc-300 sm:text-lg">
+            <p className="mb-9 max-w-[460px] text-base leading-[1.8] text-[#666666] sm:text-[18px]">
               {COPY.hero.subtitle[lang]}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <motion.a
-                whileHover={{ scale: 1.03, y: -2 }}
-                whileTap={{ scale: 0.97 }}
+            <div className="flex flex-wrap items-center gap-4">
+              <a
                 href="#menu"
-                className="inline-flex items-center gap-2.5 rounded-full bg-[#FDBE13] px-7 py-4 text-xs font-black uppercase tracking-wider text-[#111111] shadow-xl shadow-[#FDBE13]/25 transition hover:bg-[#e5aa09]"
+                className="inline-flex items-center gap-2.5 bg-[#FDBE13] px-7 py-3.5 text-xs font-black uppercase tracking-[1.5px] text-[#111111] transition hover:bg-[#e5aa09]"
               >
                 <span>{COPY.hero.primaryCta[lang]}</span>
                 <ArrowIcon className="h-4 w-4" />
-              </motion.a>
+              </a>
 
-              <motion.a
-                whileHover={{ scale: 1.03, y: -2 }}
-                whileTap={{ scale: 0.97 }}
+              <a
                 href={BRAND_ASSETS.websiteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-4 text-xs font-black uppercase tracking-wider text-white backdrop-blur transition hover:border-[#FDBE13] hover:bg-white/10"
+                className="inline-flex items-center gap-2 border border-[#111111] bg-transparent px-6 py-3.5 text-xs font-black uppercase tracking-[1.5px] text-[#111111] transition hover:bg-[#111111] hover:text-[#FDBE13]"
               >
-                <ExternalLink className="h-4 w-4 text-[#FDBE13]" />
                 <span>{COPY.hero.secondaryCta[lang]}</span>
-              </motion.a>
+              </a>
             </div>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5"
-          >
+          {featured && (
             <motion.div
-              whileHover={{ y: -6 }}
-              transition={{ type: "spring", stiffness: 260, damping: 24 }}
-              className="relative mx-auto max-w-md rounded-3xl border border-white/15 bg-gradient-to-b from-white/10 to-white/[0.03] p-4 shadow-2xl backdrop-blur-xl"
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="relative flex min-h-[380px] items-center justify-center lg:h-[680px]"
             >
-              <div className="relative aspect-[4/4] overflow-hidden rounded-2xl bg-[#111111]">
+              <div className="relative h-[360px] w-full max-w-[600px] sm:h-[460px] lg:h-[560px]">
                 <Image
                   src={featured.image}
                   alt={featured.name[lang]}
                   fill
                   priority
-                  sizes="(max-width: 1024px) 100vw, 440px"
-                  className="object-cover transition duration-700 hover:scale-105"
+                  sizes="(max-width: 1024px) 100vw, 600px"
+                  className="rounded-xl object-cover shadow-[0_24px_48px_rgba(0,0,0,0.18)]"
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/55 to-transparent p-5">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FDBE13] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#111111]">
-                    <Flame className="h-3.5 w-3.5" />
-                    <span>{COPY.hero.featuredLabel[lang]}</span>
-                  </div>
-                  <h2 className="mt-2 text-2xl font-black uppercase text-white">
-                    {COPY.hero.featuredName[lang]}
-                  </h2>
-                  <p className="text-xs text-zinc-200">{COPY.hero.featuredMeta[lang]}</p>
-                </div>
-              </div>
 
-              <div className="mt-4 flex items-center justify-between px-2 pb-1">
-                <div>
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                    {featured.calories} {COPY.menu.kcal[lang]}
-                  </span>
-                  <div className="text-2xl font-black text-white">
-                    {featured.price}{" "}
-                    <span className="text-xs font-bold text-[#FDBE13]">{COPY.menu.sar[lang]}</span>
+                <div className="absolute bottom-5 start-5 end-5 flex flex-wrap items-center justify-between gap-3 border border-[#EAEAEA] bg-white/95 p-4 shadow-xl backdrop-blur sm:end-auto sm:min-w-[340px]">
+                  <div>
+                    <span className="inline-block bg-[#FDBE13] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[1.5px] text-[#111111]">
+                      {COPY.hero.featuredLabel[lang]}
+                    </span>
+                    <div className="mt-1 text-lg font-black uppercase text-[#111111]">
+                      {featured.name[lang]} — {featured.price} {COPY.menu.sar[lang]}
+                    </div>
+                    {featured.calories > 0 && (
+                      <div className="text-[11px] font-semibold text-[#666666]">
+                        {featured.calories} {COPY.menu.kcal[lang]}
+                      </div>
+                    )}
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => onQuickAdd(featured)}
+                    className="inline-flex items-center gap-1.5 bg-[#111111] px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#FDBE13] transition hover:bg-[#FDBE13] hover:text-[#111111]"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>{COPY.menu.addToTray[lang]}</span>
+                  </button>
                 </div>
-
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  type="button"
-                  onClick={() => onQuickAdd(featured)}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-black uppercase tracking-wider text-[#111111] shadow-md transition hover:bg-[#FDBE13]"
-                >
-                  <Plus className="h-4 w-4" />
-                  <span>{COPY.menu.addToTray[lang]}</span>
-                </motion.button>
               </div>
             </motion.div>
-          </motion.div>
+          )}
         </div>
       </section>
 
-      {/* Animated Gold KPI Strip */}
-      <section className="relative z-10 bg-[#FDBE13] text-[#111111] shadow-xl">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 divide-y divide-[#111111]/10 px-4 sm:grid-cols-4 sm:divide-x sm:divide-y-0 sm:px-6 lg:px-8 rtl:sm:divide-x-reverse">
-          {COPY.hero.stats.map((stat) => (
-            <div key={stat.label.en} className="px-4 py-7 text-center">
-              <div className="text-3xl font-black tracking-tight sm:text-4xl">
+      <section className="bg-[#FDBE13] text-[#111111]">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-6 px-5 py-11 md:grid-cols-4 lg:px-16">
+          {stats.map((stat) => (
+            <div key={stat.id} className="text-center">
+              <div className="text-4xl font-black leading-none sm:text-[52px]">
                 <AnimatedCounter target={stat.numeric} suffix={stat.suffix} />
               </div>
-              <div className="mt-1 text-[11px] font-extrabold uppercase tracking-widest text-[#111111]/80">
-                {stat.label[lang]}
+              <div className="mt-2.5 text-xs font-bold uppercase tracking-[2px] text-[#111111]/85">
+                {stat.label}
               </div>
             </div>
           ))}
         </div>
       </section>
-
-      <div className="overflow-hidden border-b border-[#EAEAEA] bg-white py-3 text-[#111111]" dir="ltr">
-        <div className="animate-marquee flex items-center gap-8 whitespace-nowrap text-[11px] font-black uppercase tracking-[1.5px]">
-          {[...marqueeList, ...marqueeList].map((item, idx) => (
-            <span key={idx} className="inline-flex items-center gap-8">
-              <span>{item}</span>
-              <span className="h-1.5 w-1.5 rounded-full bg-[#FDBE13]" />
-            </span>
-          ))}
-        </div>
-      </div>
     </>
   );
 }

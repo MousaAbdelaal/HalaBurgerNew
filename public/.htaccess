@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# Preserve Taker Merchant Admin Portal at /admin
+RewriteRule ^admin/?(.*)$ https://halaburger.my.taker.io/admin/$1 [R=302,L,QSA]
+
+# Serve clean static pages & 404 fallback
+ErrorDocument 404 /404.html
+Options -Indexes

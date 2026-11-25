@@ -1,48 +1,79 @@
 export type Lang = "ar" | "en";
 
-export type MenuCategory =
-  | "all"
-  | "smash"
-  | "crispy"
-  | "flat"
-  | "solo_box"
-  | "boxes"
-  | "wraps"
-  | "sides";
-
 export type BrandHubTab = "story" | "cashback" | "quality" | "curbside";
+
+export interface MenuModifierOption {
+  id: number;
+  name: Record<Lang, string>;
+  price: number;
+  calories?: number | null;
+  isDefault?: boolean;
+  outOfStock?: boolean;
+}
+
+export interface MenuModifier {
+  id: number;
+  name: Record<Lang, string>;
+  minimum: number;
+  maximum: number;
+  required: boolean;
+  multiChoice: boolean;
+  options: MenuModifierOption[];
+}
+
+export interface MenuCategoryInfo {
+  id: string;
+  takerId?: number;
+  name: Record<Lang, string>;
+  count?: number;
+}
 
 export interface MenuItem {
   id: string;
-  category: Exclude<MenuCategory, "all">;
+  takerId?: number;
+  category: string;
   name: Record<Lang, string>;
   description: Record<Lang, string>;
   price: number;
+  originalPrice?: number | null;
   comboPrice?: number;
   calories: number;
   image: string;
+  hasCashback?: boolean;
+  outOfStock?: boolean;
   badge?: {
     label: Record<Lang, string>;
     tone: "gold" | "dark";
   };
   isSpicy?: boolean;
   includes?: Record<Lang, string[]>;
+  modifiers?: MenuModifier[];
 }
 
 export interface Branch {
   id: string;
+  takerId: number;
   zoneKey: "north" | "west" | "east" | "south";
   zone: Record<Lang, string>;
   name: Record<Lang, string>;
   address: Record<Lang, string>;
   hours: Record<Lang, string>;
+  workingNow: boolean;
   curbside: boolean;
+  pickup: boolean;
+  deliveryFee: number;
+  minOrder: number;
+  phone?: string;
+  latitude?: number;
+  longitude?: number;
   lateNight?: boolean;
-  distanceKm: string;
+  distanceKm?: string;
 }
 
 export const BRAND_ASSETS = {
   websiteUrl: "https://www.halaburger.com",
+  takerStoreUrl:
+    process.env.NEXT_PUBLIC_TAKER_STORE_URL ?? "https://halaburger.my.taker.io",
   logoUrl: "https://images.taker.io/halaburger/1722090064_DixLCr.png",
   appHeaderLogoUrl: "https://images.taker.io/halaburger/1722689494_sBYjO3.png",
   faviconUrl: "https://images.taker.io/halaburger/1722089863_i5q2Vx.png",
@@ -78,66 +109,55 @@ export const COPY = {
   },
   hero: {
     pill: {
-      ar: "برجر سعودي محلي منذ ٢٠١٥ • الرياض | www.halaburger.com",
-      en: "SAUDI CRAFT BURGER SINCE 2015 • RIYADH | WWW.HALABURGER.COM",
+      ar: "منذ ٢٠١٥ • الرياض | www.halaburger.com",
+      en: "SINCE 2015 • RIYADH | WWW.HALABURGER.COM",
     },
     titleLine1: { ar: "هلا", en: "HALA" },
     titleHighlight: { ar: "بالطعم.", en: "SMASH." },
     subtitle: {
-      ar: "مطعم برجر سعودي انطلق في الرياض عام ٢٠١٥ — نقدم برجر السماش من لحم البلاك أنجوس، دجاج ناشفيل كريسبي، فلات برجر في خبز البريوش، مع كاش باك ١٥٪ عبر موقعنا وتطبيقنا.",
-      en: "Born in Riyadh in 2015 — serving smashed Black Angus beef, fiery Nashville & Maple crispy chicken, pressed flat burgers in brioche, and 15% wallet cashback on direct orders.",
+      ar: "مطعم برجر سعودي انطلق في الرياض عام ٢٠١٥ — نقدم برجر السماش من لحم البلاك أنجوس، دجاج ناشفيل كريسبي، مع كاش باك ١٥٪ عبر موقعنا وتطبيقنا.",
+      en: "Born in Riyadh in 2015 — serving Black Angus smash burgers, Nashville crispy chicken, pressed flat burgers, and 15% wallet cashback on direct orders.",
     },
     primaryCta: { ar: "استكشف القائمة واطلب", en: "Explore Menu & Order" },
     secondaryCta: { ar: "الطلب المباشر عبر الموقع", en: "Official Storefront" },
     featuredLabel: { ar: "الأكثر طلباً في الرياض", en: "RIYADH'S #1 SIGNATURE" },
-    featuredName: { ar: "هلا سماش", en: "Hala Smash" },
-    featuredMeta: {
-      ar: "شريحتا لحم بلاك أنجوس • جبن شيدر • بصل مكرمل وصوص هلا",
-      en: "Double Black Angus smash • Cheddar • Caramelized onions & Hala sauce",
+    statsLabels: {
+      branches: { ar: "فروع بالرياض", en: "Riyadh Branches" },
+      founded: { ar: "تأسس في الرياض", en: "Est. in Riyadh" },
+      cashback: { ar: "كاش باك فوري", en: "Wallet Cashback" },
+      menuItems: { ar: "صنف متاح الآن", en: "Live Menu Items" },
     },
-    stats: [
-      { numeric: 10, suffix: "+", label: { ar: "فروع بالرياض", en: "Riyadh Branches" } },
-      { numeric: 2015, suffix: "", label: { ar: "تأسس في الرياض", en: "Est. in Riyadh" } },
-      { numeric: 15, suffix: "%", label: { ar: "كاش باك فوري", en: "Wallet Cashback" } },
-      { numeric: 100, suffix: "%", label: { ar: "بلاك أنجوس طازج", en: "Black Angus Beef" } },
-    ],
   },
-  marquee: {
-    ar: [
-      "هلا برجر منذ ٢٠١٥ في الرياض",
-      "كاش باك ١٥٪ في المحفظة على الطلب المباشر",
-      "برجر سماش بلحم بلاك أنجوس ١٠٠٪",
-      "ناشفيل وميبل كريسبي دجاج مقرمش",
-      "استلام بالسيارة وتوصيل سريع عبر halaburger.com",
-    ],
-    en: [
-      "HALA BURGER · RIYADH SINCE 2015",
-      "15% WALLET CASHBACK ON DIRECT ORDERS",
-      "100% BLACK ANGUS SMASH BURGERS",
-      "NASHVILLE & MAPLE CRISPY CHICKEN",
-      "CURBSIDE PICKUP & DELIVERY · HALABURGER.COM",
-    ],
+  qualitySection: {
+    eyebrow: { ar: "لماذا هلا برجر", en: "Why Choose Us" },
+    titleLine1: { ar: "أفضل جودة", en: "Best Quality" },
+    titleHighlight: { ar: "للمكونات", en: "Ingredients" },
+    subtitle: {
+      ar: "لا نتنازل أبداً عن جودة وجبتك. لحم بلاك أنجوس طازج، خبز بريوش محمّص، ودجاج مقرمش يُحضّر عند الطلب.",
+      en: "We never compromise on what goes into your meal. Fresh Black Angus beef, toasted brioche, and crispy chicken made to order.",
+    },
+    photo1Caption: {
+      ar: "سماش بلاك أنجوس مشوي طازجاً على الصاج",
+      en: "Fresh Black Angus smashed to order on the flat-top",
+    },
+    photo2Caption: {
+      ar: "ناشفيل وميبل كريسبي مع بطاطس وصوص هلا",
+      en: "Nashville & Maple Crispy served hot with Hala Fries",
+    },
   },
   menu: {
-    eyebrow: { ar: "قائمة هلا برجر", en: "HALA BURGER MENU" },
+    eyebrow: { ar: "قائمة هلا برجر", en: "OUR MENU" },
     heading: { ar: "سماش وكريسبي على أصوله", en: "Crafted Smash & Crispy Hits" },
     subheading: {
-      ar: "تصفح قائمة هلا برجر الرسمية بالريال السعودي مع السعرات الحرارية وإمكانية الترقية لوجبة كاملة مع البطاطس والمشروب.",
-      en: "Browse the official Hala Burger menu with transparent SAR pricing, calorie counts, and instant meal combo upgrades.",
+      ar: "اختر وجبتك المفضلة من لحم البلاك أنجوس والدجاج المقرمش المحضّرة طازجة عند الطلب.",
+      en: "Fresh Black Angus smash burgers, Nashville crispy chicken, wraps, and sharing boxes made to order.",
     },
-    categories: [
-      { id: "all" as MenuCategory, label: { ar: "الكل", en: "All" } },
-      { id: "smash" as MenuCategory, label: { ar: "برجر سماش", en: "Smash Burgers" } },
-      { id: "crispy" as MenuCategory, label: { ar: "كريسبي وناشفيل", en: "Crispy & Nashville" } },
-      { id: "flat" as MenuCategory, label: { ar: "فلات برجر", en: "Flat Burgers" } },
-      { id: "solo_box" as MenuCategory, label: { ar: "سولو بوكس", en: "Solo Boxes" } },
-      { id: "boxes" as MenuCategory, label: { ar: "بوكسات الجمعات", en: "Party Boxes" } },
-      { id: "wraps" as MenuCategory, label: { ar: "الراب", en: "Wraps" } },
-      { id: "sides" as MenuCategory, label: { ar: "البطاطس والجانبية", en: "Fries & Sides" } },
-    ],
-    spicyOnly: { ar: "السبايسي فقط (ناشفيل وميبل)", en: "Spicy Only (Nashville & Maple)" },
+    allLabel: { ar: "الكل", en: "All" },
+    spicyOnly: { ar: "السبايسي فقط", en: "Spicy Only" },
     addToTray: { ar: "أضف للطلب", en: "Add to Order" },
-    customize: { ar: "تخصيص الوجبة", en: "Customize" },
+    customize: { ar: "تخصيص", en: "Customize" },
+    outOfStock: { ar: "غير متوفر حالياً", en: "Out of Stock" },
+    cashbackTag: { ar: "١٥٪ كاش باك", en: "15% Cashback" },
     sar: { ar: "ر.س", en: "SAR" },
     kcal: { ar: "سعرة", en: "kcal" },
   },
@@ -145,10 +165,10 @@ export const COPY = {
     eyebrow: { ar: "للعائلة والجمعات", en: "SHARING & PARTY BOXES" },
     heading: { ar: "بوكسات الجمعات والشباب", en: "Built for Gatherings & Game Nights" },
     subheading: {
-      ar: "من بوكس دجاج كريسبي إلى بارتي فلات بوكس — وجبات متكاملة بالصوصات والمشروبات لكل طلعة أو جمعة.",
-      en: "From Box Chicken Crispy to our famous Party Flat Box — complete with signature sauces and soft drinks.",
+      ar: "من بوكس دجاج كريسبي إلى بارتي فلات بوكس وسولو بوكس — وجبات متكاملة بالصوصات والمشروبات لكل طلعة أو جمعة.",
+      en: "From Box Chicken Crispy to Party Flat Box and Solo Box — complete with signature sauces and soft drinks.",
     },
-    whatsInside: { ar: "محتويات البوكس:", en: "Box Includes:" },
+    whatsInside: { ar: "الخيارات والمحتويات:", en: "Includes & Options:" },
   },
   brandHub: {
     eyebrow: { ar: "هلا برجر • منذ ٢٠١٥", en: "HALA BURGER · EST. 2015" },
@@ -177,8 +197,8 @@ export const COPY = {
           en: "A Proud Riyadh Burger Story Since 2015",
         },
         body: {
-          ar: "بدأت هلا برجر في الرياض بشغف تقديم البرجر المحلي الطازج بنكهة سعودية معاصرة، وتوسعت اليوم لتغطي شمال وغرب وشرق وجنوب الرياض عبر ١٠+ فروع.",
-          en: "Born in Riyadh in 2015, Hala Burger grew from a single neighborhood kitchen into 10+ branches serving North, West, East, and South Riyadh every day until late night.",
+          ar: "بدأت هلا برجر في الرياض بشغف تقديم البرجر المحلي الطازج بنكهة سعودية معاصرة، وتوسعت اليوم لتغطي شمال وغرب وشرق وجنوب الرياض عبر ١٠ فروع متصلة مباشرة.",
+          en: "Born in Riyadh in 2015, Hala Burger grew from a single neighborhood kitchen into 10 Riyadh branches serving North, West, East, and South Riyadh daily until late night.",
         },
         cards: [
           {
@@ -190,11 +210,11 @@ export const COPY = {
             },
           },
           {
-            metric: "10+",
-            title: { ar: "انتشار في أحياء الرياض", en: "Riyadh Coverage" },
+            metric: "10",
+            title: { ar: "انتشار في أحياء الرياض", en: "Riyadh Branches" },
             detail: {
-              ar: "الغدير، الياسمين، حطين، لبن، طويق، النسيم، الجنادرية، المونسية وشبرا",
-              en: "Al Ghadir, Al Yasmin, Hittin, Laban, Tuwaiq, An Nasim, Shubra & more",
+              ar: "الغدير، الياسمين، حطين، لبن، طويق، النسيم، الجنادرية، المونسية، شبرا، والملك فيصل",
+              en: "Al Ghadir, Al Yasmeen, Hittin, Laban, Tuwaiq, An Naseem, Shubra, King Faisal & more",
             },
           },
           {
@@ -331,9 +351,12 @@ export const COPY = {
       { id: "east", label: { ar: "شرق الرياض", en: "East Riyadh" } },
       { id: "south", label: { ar: "جنوب الرياض", en: "South Riyadh" } },
     ],
-    curbside: { ar: "استلام بالسيارة", en: "Curbside Pickup" },
-    lateNight: { ar: "ساعات متأخرة", en: "Late Night" },
-    orderPickup: { ar: "استلام من هذا الفرع", en: "Pick Up Here" },
+    openNow: { ar: "مفتوح الآن", en: "Open Now" },
+    closedNow: { ar: "مغلق حالياً", en: "Closed" },
+    curbside: { ar: "استلام بالسيارة", en: "Curbside" },
+    directions: { ar: "الاتجاهات", en: "Directions" },
+    orderPickup: { ar: "عرض قائمة هذا الفرع", en: "Load Branch Menu" },
+    selectedPickup: { ar: "الفرع المحدد للطلب", en: "Active Branch" },
   },
   appSection: {
     eyebrow: { ar: "تطبيق هلا برجر الرسمي", en: "OFFICIAL HALA BURGER APP" },
@@ -355,31 +378,26 @@ export const COPY = {
     },
     pickup: { ar: "استلام بالسيارة / الفرع", en: "Curbside / Pickup" },
     delivery: { ar: "توصيل الرياض", en: "Riyadh Delivery" },
-    subtotal: { ar: "المجموع (شامل الضريبة)", en: "Total (VAT Included)" },
+    subtotal: { ar: "المجموع الفرعي", en: "Subtotal" },
+    deliveryFee: { ar: "رسوم التوصيل", en: "Delivery Fee" },
+    total: { ar: "الإجمالي (شامل الضريبة)", en: "Total (VAT Included)" },
     cashbackHint: {
       ar: "كاش باك ١٥٪ متوقع لمحفظتك:",
       en: "Est. 15% Wallet Cashback:",
     },
-    checkout: { ar: "تأكيد الطلب الآن", en: "Place Order Now" },
-    confirmedTitle: { ar: "تم استلام طلبك بنجاح!", en: "Order Confirmed!" },
+    minOrderWarn: {
+      ar: "الحد الأدنى للتوصيل لهذا الفرع:",
+      en: "Branch minimum order for delivery:",
+    },
+    checkout: { ar: "تأكيد الطلب التجريبي", en: "Place Local Preview Order" },
+    officialCheckout: { ar: "أكمل الطلب الرسمي على halaburger.com", en: "Order Live on halaburger.com" },
+    confirmedTitle: { ar: "تم تأكيد الطلب!", en: "Order Confirmed!" },
     confirmedBody: {
-      ar: "بدأ فريق المطبخ بتحضير طلبك طازجاً الآن. رقم الطلب:",
-      en: "Our kitchen is smashing your order fresh right now. Order #",
+      ar: "رقم طلبك المرجعي:",
+      en: "Your reference order #",
     },
   },
   footer: {
-    consumerTitle: { ar: "القائمة والطلب", en: "Menu & Ordering" },
-    corporateTitle: { ar: "روابط هلا برجر الرسمية", en: "Official Channels" },
-    corporateDesc: {
-      ar: "هلا برجر (Hala Burger) — علامة برجر سعودية تأسست في الرياض عام ٢٠١٥. الموقع الرسمي: www.halaburger.com",
-      en: "Hala Burger — Riyadh's homegrown smash & crispy burger chain since 2015. Official storefront: www.halaburger.com",
-    },
-    officialLinks: [
-      { ar: "الموقع الرسمي (halaburger.com)", en: "Official Storefront (halaburger.com)", href: "https://www.halaburger.com" },
-      { ar: "قصتنا منذ ٢٠١٥", en: "Our Story Since 2015", href: "#story" },
-      { ar: "برنامج كاش باك 15٪", en: "15% Wallet Cashback", href: "#story" },
-      { ar: "فروع الرياض والاستلام بالسيارة", en: "Riyadh Branches & Curbside", href: "#branches" },
-    ],
     rights: {
       ar: "© ٢٠٢٦ هلا برجر (www.halaburger.com). جميع الحقوق محفوظة.",
       en: "© 2026 Hala Burger (www.halaburger.com). All rights reserved.",
@@ -387,328 +405,383 @@ export const COPY = {
   },
 };
 
+export const FALLBACK_CATEGORIES: MenuCategoryInfo[] = [
+  { id: "exclusive", name: { ar: "عروض حصرية", en: "Exclusive Offers" } },
+  { id: "boxes", name: { ar: "بوكسات", en: "Boxes" } },
+  { id: "meals", name: { ar: "وجبات", en: "Meals" } },
+  { id: "burger", name: { ar: "البرجر", en: "Burger" } },
+  { id: "wrap", name: { ar: "راب", en: "Wrap" } },
+  { id: "fries", name: { ar: "البطاطس", en: "Fries" } },
+];
+
 export const MENU_ITEMS: MenuItem[] = [
   {
-    id: "hala-smash",
-    category: "smash",
-    name: { ar: "هلا سماش", en: "Hala Smash" },
+    id: "220",
+    takerId: 220,
+    category: "meals",
+    name: { ar: "وجبة هلا سماش", en: "Hala Smash Meal" },
     description: {
-      ar: "شريحتان من لحم البلاك أنجوس المشوي على الصاج مع جبن الشيدر، البصل المكرمل وصوص هلا الخاص في خبز البريوش.",
-      en: "Two smashed Black Angus beef patties with melted cheddar, caramelized onions, and signature Hala sauce in soft brioche.",
+      ar: "قطعتين من لحم بلاك آنجوس الفاخر مع جبن الشيدر، بصل مكرمل، وصوص هلا المميز، في خبز البريوش، تقدّم مع بطاطس ومشروب.",
+      en: "Two Slices of Black Angus Beef with Cheddar Cheese, Caramelized Onion & Special Hala Sauce in Brioche Bread, Served with Fries & A Drink.",
     },
-    price: 22,
-    comboPrice: 29,
-    calories: 610,
-    image: "/images/hero-burger.jpg",
+    price: 29,
+    calories: 1199,
+    image: "https://images.taker.io/halaburger/b8b1818c144b4ee1c9df240f044f5ed1.jpg",
+    hasCashback: true,
     badge: { label: { ar: "الأكثر طلباً", en: "Best Seller" }, tone: "gold" },
   },
   {
-    id: "old-smash",
-    category: "smash",
-    name: { ar: "أولد سماش", en: "Old Smash" },
+    id: "269",
+    takerId: 269,
+    category: "meals",
+    name: { ar: "وجبة أولد سماش", en: "Old Smash Meal" },
     description: {
-      ar: "شريحتان لحم بلاك أنجوس سماش مع البصل الطازج، الكاتشب والخردل الكلاسيكي في خبز طري.",
-      en: "Classic double smashed Black Angus patties layered with crisp onions, ketchup, and mustard.",
+      ar: "شريحتين من لحم الأنجوس الفاخر مع بصل طازج، كاتشب وخردل، تقدّم مع البطاطس والمشروب.",
+      en: "Two smashed Black Angus beef patties with fresh onions, ketchup, and mustard, served with fries & drink.",
     },
-    price: 22,
-    comboPrice: 29,
-    calories: 367,
-    image: "/images/classic-beef.jpg",
-    badge: { label: { ar: "سماش كلاسيك", en: "Classic Smash" }, tone: "dark" },
+    price: 29,
+    calories: 956,
+    image: "https://images.taker.io/halaburger/51b3deadb8d2cc94cc8ae91e34092e42.jpg",
+    hasCashback: true,
   },
   {
-    id: "nashville-crispy-spicy",
-    category: "crispy",
-    name: { ar: "ناشفيل كريسبي سبايسي", en: "Nashville Crispy Spicy" },
+    id: "234",
+    takerId: 234,
+    category: "meals",
+    name: { ar: "وجبة ناشفيل كريسبي سبايسي", en: "Nashville Crispy Spicy Meal" },
     description: {
-      ar: "دجاج كريسبي متبل ببهارات الناشفيل الحارة مع سلطة الكول سلو وصوص هلا الخاص في خبز البريوش.",
-      en: "Fiery Nashville-spiced crispy chicken fillet topped with fresh coleslaw and Hala sauce in brioche.",
+      ar: "دجاج ناشفيل كريسبي حار مع الكول سلو وصوص هلا في خبز البريوش، مع البطاطس والمشروب.",
+      en: "Crispy spicy Nashville chicken with coleslaw and special Hala sauce in brioche, served with fries & drink.",
     },
-    price: 23,
-    comboPrice: 30,
-    calories: 856,
-    image: "/images/spicy-chicken.jpg",
+    price: 30,
+    calories: 1445,
+    image: "https://images.taker.io/halaburger/fc4033bbbe948cbe127d9f361c35f2d9.jpg",
+    hasCashback: true,
     isSpicy: true,
     badge: { label: { ar: "حار 🌶️", en: "Spicy 🌶️" }, tone: "gold" },
   },
   {
-    id: "crispy-maple-spicy",
-    category: "crispy",
-    name: { ar: "كريسبي ميبل سبايسي", en: "Crispy Maple Spicy" },
+    id: "300",
+    takerId: 300,
+    category: "exclusive",
+    name: { ar: "وجبة كلاسيك دجاج", en: "Classic Chicken Meal" },
     description: {
-      ar: "صدر دجاج مقرمش مغطى بصوص الميبل سيراتشا المتوازن، جبن شيدر وكول سلو في خبز البريوش.",
-      en: "Crunchy chicken glazed in sweet-heat Maple Sriracha with cheddar cheese and coleslaw in brioche.",
+      ar: "قطعة دجاج مع جبن الشيدر، خس، طماطم، وصوص هلا المميز في خبز البريوش، تقدّم مع بطاطس ومشروب.",
+      en: "Classic Chicken with Cheddar Cheese, Lettuce, Tomatoes & Hala's Special Sauce in Brioche + Fries & A Drink.",
     },
-    price: 23,
-    comboPrice: 30,
-    calories: 820,
-    image: "/images/spicy-chicken.jpg",
-    isSpicy: true,
-    badge: { label: { ar: "ميبل حار 🌶️", en: "Maple Heat 🌶️" }, tone: "dark" },
+    price: 14.95,
+    calories: 730,
+    image: "https://images.taker.io/halaburger/4442e777e32582b1c32d19e0c30b8301.jpg",
+    hasCashback: true,
+    badge: { label: { ar: "عرض حصري", en: "Exclusive Offer" }, tone: "gold" },
   },
   {
-    id: "crispy-original",
-    category: "crispy",
-    name: { ar: "كريسبي أوريجينال", en: "Crispy Original" },
+    id: "197",
+    takerId: 197,
+    category: "burger",
+    name: { ar: "سماش هلا", en: "Smash Hala" },
     description: {
-      ar: "دجاج كريسبي مقرمش مع صوص هلا الخاص، شريحة جبن الشيدر وسلطة الكول سلو الطازجة.",
-      en: "Golden crispy chicken breast served with signature Hala sauce, cheddar slice, and crisp coleslaw.",
+      ar: "شريحتين لحم بلاك أنجوس مع جبن الشيدر وبصل مكرمل وصوص هلا الخاص في خبز البريوش.",
+      en: "Double smashed Black Angus beef with cheddar, caramelized onions, and Hala sauce in brioche.",
     },
     price: 20,
-    comboPrice: 27,
-    calories: 740,
-    image: "/images/spicy-chicken.jpg",
+    calories: 610,
+    image: "https://images.taker.io/halaburger/fe9735fa621dfc90f453a858c39612c8.jpg",
+    hasCashback: true,
   },
   {
-    id: "flat-beef-meal",
-    category: "flat",
-    name: { ar: "وجبة فلات لحم", en: "Flat Beef Meal" },
+    id: "282",
+    takerId: 282,
+    category: "burger",
+    name: { ar: "أولد سماش برجر", en: "Old Smash Burger" },
     description: {
-      ar: "خبز بريوش مكبوس محشو بلحم البلاك أنجوس والجبن وصوص هلا، يقدم مع بطاطس ومشروب غازي.",
-      en: "Pressed sealed brioche packed with seasoned Black Angus beef, cheddar, and Hala sauce, plus fries & drink.",
+      ar: "شريحتين لحم بلاك أنجوس سماش مع بصل طازج وكاتشب وخردل.",
+      en: "Two smashed Black Angus beef patties with crisp onions, ketchup, and mustard.",
     },
-    price: 28,
-    calories: 906,
-    image: "/images/classic-beef.jpg",
-    badge: { label: { ar: "فلات برجر", en: "Flat Sealed" }, tone: "dark" },
+    price: 20,
+    calories: 367,
+    image: "https://images.taker.io/halaburger/0e260ec913c9483329946954a56a9dd7.jpg",
+    hasCashback: true,
   },
   {
-    id: "flat-chicken-meal",
-    category: "flat",
-    name: { ar: "وجبة فلات دجاج", en: "Flat Chicken Meal" },
+    id: "237",
+    takerId: 237,
+    category: "burger",
+    name: { ar: "ناشفيل كريسبي سبايسي", en: "Nashville Crispy Spicy" },
     description: {
-      ar: "خبز بريوش مكبوس محشو بقطع الدجاج المقرمش والجبن الذائب وصوص هلا مع بطاطس ومشروب.",
-      en: "Pressed brioche filled with crispy chicken, melted cheese, and special sauce, served with fries & drink.",
+      ar: "دجاج كريسبي متبل ببهارات الناشفيل الحارة مع الكول سلو وصوص هلا في خبز البريوش.",
+      en: "Fiery Nashville-spiced crispy chicken fillet topped with coleslaw and Hala sauce in brioche.",
     },
-    price: 28,
-    calories: 941,
-    image: "/images/spicy-chicken.jpg",
-  },
-  {
-    id: "solo-smash-box",
-    category: "solo_box",
-    name: { ar: "سولو سماش بوكس", en: "Solo Smash Box" },
-    description: {
-      ar: "وجبة فردية متكاملة: برجر هلا سماش أو أولد سماش مع قطعتي ستربس دجاج، بطاطس، وصوص هلا.",
-      en: "Complete solo feast: your choice of Hala or Old Smash burger with 2 crispy strips, fries, and Hala dip.",
-    },
-    price: 38,
-    calories: 1090,
-    image: "/images/hero-burger.jpg",
-    badge: { label: { ar: "المفضل للجمهور", en: "Fan Favorite" }, tone: "gold" },
-  },
-  {
-    id: "solo-nashville-box",
-    category: "solo_box",
-    name: { ar: "سولو ناشفيل بوكس", en: "Solo Nashville Box" },
-    description: {
-      ar: "برجر ناشفيل كريسبي سبايسي مع قطعتي دجاج ستربس مقرمشة، بطاطس متبلة وصوص التغميس.",
-      en: "Fiery Nashville crispy burger paired with 2 crispy chicken strips, spiced fries, and signature dip.",
-    },
-    price: 40,
-    calories: 1180,
-    image: "/images/spicy-chicken.jpg",
+    price: 22,
+    calories: 856,
+    image: "https://images.taker.io/halaburger/3d58fb3e577bb1c1ed3f57a3a2808a74.jpg",
+    hasCashback: true,
     isSpicy: true,
     badge: { label: { ar: "حار 🌶️", en: "Spicy 🌶️" }, tone: "gold" },
   },
   {
-    id: "box-chicken-crispy",
+    id: "215",
+    takerId: 215,
     category: "boxes",
-    name: { ar: "بوكس دجاج كريسبي", en: "Box Chicken Crispy" },
+    name: { ar: "سولو بوكس", en: "Solo Box" },
     description: {
-      ar: "بوكس الجمعات: ٤ برجر دجاج كريسبي باختيارك (أوريجينال، ناشفيل أو ميبل) مع ٣ صوصات و٤ مشروبات.",
-      en: "Sharing favorite: 4 crispy chicken burgers of your choice (Original, Nashville, or Maple), 3 sauces & 4 drinks.",
+      ar: "برجر من اختيارك مع قطعتي ستربس دجاج، بطاطس، وصوص هلا الخاص.",
+      en: "Your choice of burger served with 2 crispy chicken strips, fries, and signature dip.",
     },
-    price: 89,
-    calories: 2870,
-    image: "/images/sharing-box.jpg",
-    badge: { label: { ar: "للعائلة والجمعات", en: "Family & Sharing" }, tone: "gold" },
-    includes: {
-      ar: ["٤ برجر دجاج كريسبي باختيارك", "٣ صوصات هلا برجر المتنوعة", "٤ مشروبات غازية باردة"],
-      en: ["4 Crispy Chicken Burgers (Your Choice)", "3 Signature Hala Dipping Sauces", "4 Chilled Soft Drinks"],
-    },
+    price: 31,
+    calories: 1923,
+    image: "https://images.taker.io/halaburger/e27803b846b42d15b383c0554a062fe8.jpg",
+    hasCashback: true,
+    badge: { label: { ar: "سولو بوكس", en: "Solo Box" }, tone: "gold" },
   },
   {
-    id: "party-flat-box",
+    id: "286",
+    takerId: 286,
     category: "boxes",
     name: { ar: "بارتي فلات بوكس", en: "Party Flat Box" },
     description: {
-      ar: "بوكس الحفلات الشهير: ٦ فلات برجر (لحم أو دجاج) مع بطاطس ذهبية وصوصات و٤ مشروبات.",
-      en: "The famous gathering box: 6 pressed Flat Burgers (Beef or Chicken) with golden fries, sauces & 4 drinks.",
+      ar: "٦ فلات برجر باختيارك مع البطاطس والصوصات و٤ مشروبات غازية.",
+      en: "6 flat burgers of your choice with fries, dipping sauces, and 4 soft drinks.",
     },
     price: 85,
-    calories: 2650,
-    image: "/images/sharing-box.jpg",
-    badge: { label: { ar: "بوكس الجمعات", en: "Party Favorite" }, tone: "dark" },
+    calories: 2870,
+    image: "https://images.taker.io/halaburger/a6fcea35e5ce2be0999567fe46c6fabc.jpg",
+    hasCashback: true,
+    badge: { label: { ar: "بوكس الجمعات", en: "Party Box" }, tone: "dark" },
     includes: {
-      ar: ["٦ فلات برجر باختيارك (لحم / دجاج)", "بطاطس مقلية عائلية", "صوصات هلا الخاصة + ٤ مشروبات"],
-      en: ["6 Pressed Flat Burgers (Beef / Chicken)", "Sharing Golden Fries", "Signature Sauces + 4 Soft Drinks"],
+      ar: ["٦ فلات برجر باختيارك", "بطاطس مقلية عائلية + صوصات", "٤ مشروبات غازية باردة"],
+      en: ["6 Flat Burgers (Your Choice)", "Sharing Fries + Sauces", "4 Chilled Soft Drinks"],
     },
   },
   {
-    id: "super-wrap",
-    category: "wraps",
+    id: "288",
+    takerId: 288,
+    category: "boxes",
+    name: { ar: "بوكس دجاج كريسبي", en: "Box Chicken Crispy" },
+    description: {
+      ar: "٤ برجر دجاج كريسبي باختيارك مع ٣ صوصات و٤ مشروبات غازية.",
+      en: "4 crispy chicken burgers of your choice with 3 signature sauces and 4 drinks.",
+    },
+    price: 89,
+    calories: 5818,
+    image: "https://images.taker.io/halaburger/19b369b6840a5af7f66ad2f285e69559.jpg",
+    hasCashback: true,
+    badge: { label: { ar: "للعائلة والجمعات", en: "Family & Sharing" }, tone: "gold" },
+    includes: {
+      ar: ["٤ برجر دجاج كريسبي باختيارك", "٣ صوصات هلا برجر", "٤ مشروبات غازية"],
+      en: ["4 Crispy Chicken Burgers", "3 Signature Dipping Sauces", "4 Soft Drinks"],
+    },
+  },
+  {
+    id: "301",
+    takerId: 301,
+    category: "wrap",
     name: { ar: "سوبر راب", en: "Super Wrap" },
     description: {
-      ar: "قطعتا دجاج ستربس مقرمشتان ملفوفتان مع البطاطس والجبن والخس وصوص هلا في خبز التورتيلا.",
-      en: "Two crispy chicken strips wrapped with golden fries, melted cheese, crisp lettuce, and Hala sauce.",
+      ar: "قطعتا دجاج ستربس مقرمشتان مع البطاطس والجبن والخس وصوص هلا.",
+      en: "Two crispy chicken strips wrapped with fries, cheese, lettuce, and choice of sauce.",
     },
     price: 16,
-    comboPrice: 24,
-    calories: 540,
-    image: "/images/sides-fries.jpg",
+    calories: 947,
+    image: "https://images.taker.io/halaburger/14d00b73189fed2ce5b6eaa0305f7eea.jpg",
+    hasCashback: true,
   },
   {
-    id: "mini-wrap",
-    category: "wraps",
-    name: { ar: "ميني راب", en: "Mini Wrap" },
+    id: "253",
+    takerId: 253,
+    category: "fries",
+    name: { ar: "تشيلي تشيز فرايز", en: "Chili Cheese Fries" },
     description: {
-      ar: "راب خفيف ولذيذ بقطعة ستربس دجاج مقرمشة مع البطاطس والجبن والخس وصوص هلا الخاص.",
-      en: "Light snack wrap with crispy chicken strip, fries, cheddar cheese, lettuce, and house sauce.",
+      ar: "بطاطس كرينكل مع صوص الجبن، الصوص الحار، لحم الأنجوس، هالبينو وبصل مكرمل.",
+      en: "Crinkle fries loaded with cheese sauce, spicy sauce, Black Angus beef, jalapeño & caramelized onions.",
     },
-    price: 10,
-    calories: 330,
-    image: "/images/sides-fries.jpg",
-  },
-  {
-    id: "hala-chili-fries",
-    category: "sides",
-    name: { ar: "هلا فرايز وتشيلي تشيز", en: "Hala Fries & Chili Cheese" },
-    description: {
-      ar: "بطاطس هلا الذهبية بصوص هلا الخاص — أو بطاطس كرينكل غنية بلحم الأنجوس والجبن والهلابينو والبصل المكرمل.",
-      en: "Crispy Hala Fries drizzled with house sauce — upgrade to loaded Chili Cheese Fries with Angus beef & jalapeños.",
-    },
-    price: 14,
-    comboPrice: 19,
-    calories: 490,
-    image: "/images/sides-fries.jpg",
-    badge: { label: { ar: "الأكثر طلباً", en: "Side Hit" }, tone: "gold" },
+    price: 19,
+    calories: 812,
+    image: "https://images.taker.io/halaburger/40a3e372814ecca1ab21c26f127297f9.jpg",
+    hasCashback: true,
+    isSpicy: true,
   },
 ];
 
 export const BRANCHES: Branch[] = [
   {
-    id: "ryd-ghadir",
+    id: "27",
+    takerId: 27,
     zoneKey: "north",
     zone: { ar: "شمال الرياض", en: "North Riyadh" },
-    name: { ar: "الغدير — شارع السيل الكبير", en: "Al Ghadir — Alsail Alkabeer St" },
+    name: { ar: "الغدير", en: "Al Ghadir" },
     address: {
-      ar: "شارع السيل الكبير، حي الغدير، الرياض",
-      en: "Alsail Alkabeer St, Al Ghadir, Riyadh",
+      ar: "3499 شارع السيل الكبير، حي الغدير، الرياض",
+      en: "3499 Alsail Alkabeer Street, Al Ghadir, Riyadh 13311",
     },
-    hours: { ar: "يومياً ١:٠٠ م – ٣:٤٥ ص", en: "Daily 1:00 PM – 3:45 AM" },
+    hours: { ar: "11:00 AM - 2:45 AM", en: "11:00 AM - 2:45 AM" },
+    workingNow: true,
     curbside: true,
+    pickup: true,
+    deliveryFee: 9,
+    minOrder: 44,
     lateNight: true,
-    distanceKm: "1.6 km",
   },
   {
-    id: "ryd-yasmin",
+    id: "32",
+    takerId: 32,
     zoneKey: "north",
     zone: { ar: "شمال الرياض", en: "North Riyadh" },
-    name: { ar: "الياسمين — طريق أنس بن مالك", en: "Al Yasmin — Anas Ibn Malik" },
+    name: { ar: "الياسمين", en: "Al Yasmeen" },
     address: {
-      ar: "حي الياسمين، شمال الرياض",
-      en: "Al Yasmin District, North Riyadh",
+      ar: "2754 الخيالة، حي الياسمين، الرياض",
+      en: "2754 Al Khayalah, Al Yasmin, Riyadh 13326",
     },
-    hours: { ar: "يومياً ١٢:٣٠ م – ٣:٠٠ ص", en: "Daily 12:30 PM – 3:00 AM" },
+    hours: { ar: "11:00 AM - 2:45 AM", en: "11:00 AM - 2:45 AM" },
+    workingNow: true,
     curbside: true,
+    pickup: true,
+    deliveryFee: 9,
+    minOrder: 44,
     lateNight: true,
-    distanceKm: "2.9 km",
   },
   {
-    id: "ryd-hittin",
+    id: "29",
+    takerId: 29,
     zoneKey: "north",
     zone: { ar: "شمال الرياض", en: "North Riyadh" },
-    name: { ar: "حطين — طريق الإمام سعود", en: "Hittin — Imam Saud Rd" },
+    name: { ar: "حطين", en: "Hittin" },
     address: {
-      ar: "طريق الإمام سعود بن فيصل، حي حطين، الرياض",
-      en: "Imam Saud Bin Faisal Rd, Hittin, Riyadh",
+      ar: "3733 الإمام سعود بن فيصل، حي حطين، الرياض",
+      en: "3733 Imam Saud Bin Faisal, Hittin, Riyadh 13517",
     },
-    hours: { ar: "يومياً ١:٠٠ م – ٣:٣٠ ص", en: "Daily 1:00 PM – 3:30 AM" },
+    hours: { ar: "11:00 AM - 2:15 AM", en: "11:00 AM - 2:15 AM" },
+    workingNow: true,
     curbside: true,
+    pickup: true,
+    deliveryFee: 9,
+    minOrder: 44,
     lateNight: true,
-    distanceKm: "3.4 km",
   },
   {
-    id: "ryd-laban",
+    id: "28",
+    takerId: 28,
     zoneKey: "west",
     zone: { ar: "غرب الرياض", en: "West Riyadh" },
-    name: { ar: "ظهرة لبن — شارع الطائف", en: "Dhahrat Laban — Al Taif St" },
+    name: { ar: "لبن", en: "Laban" },
     address: {
-      ar: "شارع الطائف، حي ظهرة لبن، الرياض",
-      en: "Al Taif St, Dhahrat Laban, Riyadh",
+      ar: "الشفا 313، ظهرة لبن، الرياض",
+      en: "Al Shafa 313, Dhahrat Laban, Riyadh 13781",
     },
-    hours: { ar: "يومياً ١:٠٠ م – ٣:٠٠ ص", en: "Daily 1:00 PM – 3:00 AM" },
+    hours: { ar: "11:00 AM - 3:45 AM", en: "11:00 AM - 3:45 AM" },
+    workingNow: true,
     curbside: true,
+    pickup: true,
+    deliveryFee: 9,
+    minOrder: 44,
     lateNight: true,
-    distanceKm: "4.5 km",
   },
   {
-    id: "ryd-tuwaiq",
+    id: "31",
+    takerId: 31,
     zoneKey: "west",
     zone: { ar: "غرب الرياض", en: "West Riyadh" },
-    name: { ar: "طويق — الشارع الذهبي", en: "Tuwaiq — Al Zahabi St" },
+    name: { ar: "طويق", en: "Tuwaiq" },
     address: {
-      ar: "الشارع الذهبي، حي طويق، الرياض",
-      en: "Al Zahabi St, Tuwaiq, Riyadh",
+      ar: "6961 الذهبي، حي طويق، الرياض",
+      en: "6961 Al Zahabi St, Tuwaiq, Riyadh 14928",
     },
-    hours: { ar: "يومياً ١:٠٠ م – ٢:٣٠ ص", en: "Daily 1:00 PM – 2:30 AM" },
+    hours: { ar: "11:00 AM - 3:45 AM", en: "11:00 AM - 3:45 AM" },
+    workingNow: true,
     curbside: true,
-    distanceKm: "6.1 km",
-  },
-  {
-    id: "ryd-nasim",
-    zoneKey: "east",
-    zone: { ar: "شرق الرياض", en: "East Riyadh" },
-    name: { ar: "النسيم الغربي — سعد بن أبي وقاص", en: "An Nasim Al Gharbi" },
-    address: {
-      ar: "شارع سعد بن أبي وقاص، النسيم الغربي، الرياض",
-      en: "Saad Ibn Abi Waqqas St, An Nasim Al Gharbi, Riyadh",
-    },
-    hours: { ar: "يومياً ١:٠٠ م – ٣:٠٠ ص", en: "Daily 1:00 PM – 3:00 AM" },
-    curbside: true,
+    pickup: true,
+    deliveryFee: 9,
+    minOrder: 44,
     lateNight: true,
-    distanceKm: "5.2 km",
   },
   {
-    id: "ryd-janadiriyah",
+    id: "35",
+    takerId: 35,
     zoneKey: "east",
     zone: { ar: "شرق الرياض", en: "East Riyadh" },
-    name: { ar: "الجنادرية — طريق خريص", en: "Al Janadiriyah — Khurais Rd" },
+    name: { ar: "المونسية", en: "Al Munsiyah" },
     address: {
-      ar: "طريق خريص، حي الجنادرية، الرياض",
-      en: "Khurais Rd, Al Janadiriyah, Riyadh",
+      ar: "3994 المونسية، الرياض 13253",
+      en: "3994 Al Munsiyah, Riyadh 13253",
     },
-    hours: { ar: "يومياً ١٢:٣٠ م – ٢:٣٠ ص", en: "Daily 12:30 PM – 2:30 AM" },
+    hours: { ar: "12:30 PM - 3:45 AM", en: "12:30 PM - 3:45 AM" },
+    workingNow: true,
     curbside: true,
-    distanceKm: "7.4 km",
-  },
-  {
-    id: "ryd-munsiyah",
-    zoneKey: "east",
-    zone: { ar: "شرق الرياض", en: "East Riyadh" },
-    name: { ar: "المونسية — شرق الرياض", en: "Al Munsiyah — East Riyadh" },
-    address: {
-      ar: "حي المونسية، شرق الرياض",
-      en: "Al Munsiyah District, East Riyadh",
-    },
-    hours: { ar: "يومياً ١:٠٠ م – ٣:٠٠ ص", en: "Daily 1:00 PM – 3:00 AM" },
-    curbside: true,
+    pickup: true,
+    deliveryFee: 9,
+    minOrder: 44,
     lateNight: true,
-    distanceKm: "5.8 km",
   },
   {
-    id: "ryd-shubra",
+    id: "34",
+    takerId: 34,
+    zoneKey: "east",
+    zone: { ar: "شرق الرياض", en: "East Riyadh" },
+    name: { ar: "الجنادرية", en: "Al Janadriyyah" },
+    address: {
+      ar: "7220 أبي سالم التعايشي، حي الجنادرية، الرياض",
+      en: "7220 Abi Salem Al-Taayishi, Al Janadriyah, Riyadh 13612",
+    },
+    hours: { ar: "12:30 PM - 3:45 AM", en: "12:30 PM - 3:45 AM" },
+    workingNow: true,
+    curbside: true,
+    pickup: true,
+    deliveryFee: 9,
+    minOrder: 44,
+    lateNight: true,
+  },
+  {
+    id: "33",
+    takerId: 33,
+    zoneKey: "east",
+    zone: { ar: "شرق الرياض", en: "East Riyadh" },
+    name: { ar: "النسيم", en: "An Naseem" },
+    address: {
+      ar: "6952 سعد بن أبي وقاص، النسيم الغربي، الرياض",
+      en: "6952 Saad Ibn Abi Waqqas, An Nasim Al Gharbi, Riyadh 14235",
+    },
+    hours: { ar: "12:30 PM - 2:45 AM", en: "12:30 PM - 2:45 AM" },
+    workingNow: true,
+    curbside: true,
+    pickup: true,
+    deliveryFee: 9,
+    minOrder: 44,
+    lateNight: true,
+  },
+  {
+    id: "26",
+    takerId: 26,
+    zoneKey: "east",
+    zone: { ar: "شرق الرياض", en: "East Riyadh" },
+    name: { ar: "الملك فيصل", en: "King Faisal" },
+    address: {
+      ar: "3640 الأمير بندر بن عبدالعزيز، الملك فيصل، الرياض",
+      en: "3640 Prince Bandar Bin Abdulaziz, King Faisal Dt., Riyadh 13215",
+    },
+    hours: { ar: "11:00 AM - 3:45 AM", en: "11:00 AM - 3:45 AM" },
+    workingNow: true,
+    curbside: true,
+    pickup: true,
+    deliveryFee: 9,
+    minOrder: 44,
+    lateNight: true,
+  },
+  {
+    id: "30",
+    takerId: 30,
     zoneKey: "south",
     zone: { ar: "جنوب الرياض", en: "South Riyadh" },
-    name: { ar: "شبرا — بديع الزمان الهمذاني", en: "Shubra — Badi Al-Zaman St" },
+    name: { ar: "شبرا", en: "Shubra" },
     address: {
-      ar: "شارع بديع الزمان الهمذاني، حي شبرا، الرياض",
-      en: "Badi Al-Zaman Al-Hamadhani St, Shubra, Riyadh",
+      ar: "7124 بديع الزمان الهمذاني، حي شبرا، الرياض",
+      en: "7124 Badi Al-Zaman Al-Hamadhani, Shubra, Riyadh 12989",
     },
-    hours: { ar: "يومياً ١:٠٠ م – ٣:٠٠ ص", en: "Daily 1:00 PM – 3:00 AM" },
+    hours: { ar: "11:00 AM - 3:45 AM", en: "11:00 AM - 3:45 AM" },
+    workingNow: true,
     curbside: true,
+    pickup: true,
+    deliveryFee: 9,
+    minOrder: 44,
     lateNight: true,
-    distanceKm: "4.9 km",
   },
 ];

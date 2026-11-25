@@ -7,8 +7,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "burgerizzr-public.s3.eu-south-1.amazonaws.com",
-        pathname: "/assets/**",
+        hostname: "images.taker.io",
+        pathname: "/halaburger/**",
       },
     ],
   },

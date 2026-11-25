@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { Flame, Plus, SlidersHorizontal, X } from "lucide-react";
-import { COPY, MENU_ITEMS, type Lang, type MenuCategory, type MenuItem } from "@/data/burgerizzr";
+import { COPY, MENU_ITEMS, type Lang, type MenuCategory, type MenuItem } from "@/data/halaburger";
 import { Reveal } from "./MotionPrimitives";
 
 interface MenuSectionProps {
@@ -38,7 +38,7 @@ export function MenuSection({ lang, onAddToCart }: MenuSectionProps) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <span className="inline-block rounded-full bg-[#CE0E2D] px-3.5 py-1 text-[11px] font-black uppercase tracking-[1.5px] text-white">
+            <span className="inline-block rounded-full bg-[#FDBE13] px-3.5 py-1 text-[11px] font-black uppercase tracking-[1.5px] text-[#111111]">
               {COPY.menu.eyebrow[lang]}
             </span>
             <h2 className="mt-3 text-4xl font-black uppercase leading-tight text-[#111111] sm:text-5xl">
@@ -54,8 +54,8 @@ export function MenuSection({ lang, onAddToCart }: MenuSectionProps) {
             onClick={() => setSpicyOnly((prev) => !prev)}
             className={`inline-flex w-fit items-center gap-2 rounded-full border px-5 py-2.5 text-xs font-black uppercase tracking-wider transition ${
               spicyOnly
-                ? "border-[#CE0E2D] bg-[#CE0E2D] text-white shadow-md shadow-[#CE0E2D]/25"
-                : "border-[#E2E2E2] bg-white text-[#555555] hover:border-[#CE0E2D] hover:text-[#CE0E2D]"
+                ? "border-[#111111] bg-[#111111] text-[#FDBE13] shadow-md"
+                : "border-[#E2E2E2] bg-white text-[#555555] hover:border-[#111111] hover:text-[#111111]"
             }`}
           >
             <Flame className="h-3.5 w-3.5" />
@@ -72,14 +72,16 @@ export function MenuSection({ lang, onAddToCart }: MenuSectionProps) {
                 type="button"
                 onClick={() => setCategory(cat.id)}
                 className={`relative whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-black uppercase tracking-wider transition ${
-                  active ? "text-white" : "bg-white text-[#555555] ring-1 ring-[#EAEAEA] hover:text-[#111111]"
+                  active
+                    ? "text-[#111111]"
+                    : "bg-white text-[#555555] ring-1 ring-[#EAEAEA] hover:text-[#111111]"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="menu-cat-pill"
                     transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                    className="absolute inset-0 rounded-full bg-[#CE0E2D] shadow-md shadow-[#CE0E2D]/25"
+                    className="absolute inset-0 rounded-full bg-[#FDBE13] shadow-md shadow-[#FDBE13]/25"
                   />
                 )}
                 <span className="relative z-10">{cat.label[lang]}</span>
@@ -111,8 +113,10 @@ export function MenuSection({ lang, onAddToCart }: MenuSectionProps) {
                   />
                   {item.badge && (
                     <span
-                      className={`absolute start-3 top-3 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow ${
-                        item.badge.tone === "red" ? "bg-[#CE0E2D]" : "bg-[#111111]"
+                      className={`absolute start-3 top-3 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider shadow ${
+                        item.badge.tone === "gold"
+                          ? "bg-[#FDBE13] text-[#111111]"
+                          : "bg-[#111111] text-white"
                       }`}
                     >
                       {item.badge.label[lang]}
@@ -129,7 +133,7 @@ export function MenuSection({ lang, onAddToCart }: MenuSectionProps) {
                       <h3 className="text-[17px] font-extrabold uppercase leading-snug text-[#111111]">
                         {item.name[lang]}
                       </h3>
-                      {item.isSpicy && <Flame className="h-4 w-4 shrink-0 text-[#CE0E2D]" />}
+                      {item.isSpicy && <Flame className="h-4 w-4 shrink-0 text-[#D97706]" />}
                     </div>
                     <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#666666]">
                       {item.description[lang]}
@@ -139,7 +143,9 @@ export function MenuSection({ lang, onAddToCart }: MenuSectionProps) {
                   <div className="mt-5 flex items-center justify-between border-t border-[#F2F2F2] pt-4">
                     <div>
                       <span className="text-xl font-black text-[#111111]">{item.price}</span>{" "}
-                      <span className="text-xs font-bold text-[#CE0E2D]">{COPY.menu.sar[lang]}</span>
+                      <span className="text-xs font-extrabold text-[#9A6F00]">
+                        {COPY.menu.sar[lang]}
+                      </span>
                     </div>
 
                     <div className="flex items-center gap-1.5">
@@ -157,7 +163,7 @@ export function MenuSection({ lang, onAddToCart }: MenuSectionProps) {
                         whileTap={{ scale: 0.94 }}
                         type="button"
                         onClick={() => onAddToCart(item, { isCombo: false, extraSauce: false })}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[11px] font-black uppercase tracking-wider text-white transition hover:bg-[#CE0E2D]"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[11px] font-black uppercase tracking-wider text-white transition hover:bg-[#FDBE13] hover:text-[#111111]"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         <span>{COPY.menu.addToTray[lang]}</span>
@@ -209,14 +215,14 @@ export function MenuSection({ lang, onAddToCart }: MenuSectionProps) {
 
                 <div className="mt-5 space-y-3">
                   {customizing.comboPrice && (
-                    <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA] p-3.5 hover:border-[#CE0E2D]">
+                    <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA] p-3.5 hover:border-[#FDBE13]">
                       <div>
                         <span className="block text-sm font-bold text-[#111111]">
                           {lang === "ar"
                             ? "ترقية إلى وجبة كاملة (بطاطس + مشروب)"
                             : "Make it a Meal Combo (Fries + Drink)"}
                         </span>
-                        <span className="text-xs font-semibold text-[#CE0E2D]">
+                        <span className="text-xs font-semibold text-[#9A6F00]">
                           +{customizing.comboPrice - customizing.price} {COPY.menu.sar[lang]}
                         </span>
                       </div>
@@ -224,27 +230,27 @@ export function MenuSection({ lang, onAddToCart }: MenuSectionProps) {
                         type="checkbox"
                         checked={isCombo}
                         onChange={(e) => setIsCombo(e.target.checked)}
-                        className="h-4 w-4 accent-[#CE0E2D]"
+                        className="h-4 w-4 accent-[#111111]"
                       />
                     </label>
                   )}
 
-                  <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA] p-3.5 hover:border-[#CE0E2D]">
+                  <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA] p-3.5 hover:border-[#FDBE13]">
                     <div>
                       <span className="block text-sm font-bold text-[#111111]">
                         {lang === "ar"
-                          ? "إضافة صوص برغرايززر أو حبحرايززر إضافي"
-                          : "Add Extra Burgerizzr / Hibherizzr Dip"}
+                          ? "إضافة صوص هلا الخاص إضافي"
+                          : "Add Extra Special Hala Sauce"}
                       </span>
-                      <span className="text-xs font-semibold text-[#CE0E2D]">
-                        +4 {COPY.menu.sar[lang]}
+                      <span className="text-xs font-semibold text-[#9A6F00]">
+                        +3 {COPY.menu.sar[lang]}
                       </span>
                     </div>
                     <input
                       type="checkbox"
                       checked={extraSauce}
                       onChange={(e) => setExtraSauce(e.target.checked)}
-                      className="h-4 w-4 accent-[#CE0E2D]"
+                      className="h-4 w-4 accent-[#111111]"
                     />
                   </label>
                 </div>
@@ -255,14 +261,14 @@ export function MenuSection({ lang, onAddToCart }: MenuSectionProps) {
                     onAddToCart(customizing, { isCombo, extraSauce });
                     setCustomizing(null);
                   }}
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#CE0E2D] py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-[#CE0E2D]/25 transition hover:bg-[#b50c27]"
+                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#FDBE13] py-3.5 text-xs font-black uppercase tracking-wider text-[#111111] shadow-lg shadow-[#FDBE13]/25 transition hover:bg-[#e5aa09]"
                 >
                   <span>{COPY.menu.addToTray[lang]}</span>
                   <span>•</span>
                   <span>
                     {(isCombo && customizing.comboPrice
                       ? customizing.comboPrice
-                      : customizing.price) + (extraSauce ? 4 : 0)}{" "}
+                      : customizing.price) + (extraSauce ? 3 : 0)}{" "}
                     {COPY.menu.sar[lang]}
                   </span>
                 </button>

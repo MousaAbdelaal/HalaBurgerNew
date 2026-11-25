@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
-import { BRANCHES, type Branch, type Lang, type MenuItem } from "@/data/burgerizzr";
+import { BRANCHES, type Branch, type Lang, type MenuItem } from "@/data/halaburger";
 import { Navbar } from "./Navbar";
 import { HeroSection } from "./HeroSection";
 import { MenuSection } from "./MenuSection";
@@ -11,7 +11,7 @@ import { BranchesAndAppSection } from "./BranchesAndAppSection";
 import { OrderDrawer, type CartEntry } from "./OrderDrawer";
 import { Footer } from "./Footer";
 
-export function BurgerizzrExperience() {
+export function HalaBurgerExperience() {
   const [lang, setLang] = useState<Lang>("en");
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -29,7 +29,7 @@ export function BurgerizzrExperience() {
   ) => {
     const unitPrice =
       (options.isCombo && item.comboPrice ? item.comboPrice : item.price) +
-      (options.extraSauce ? 4 : 0);
+      (options.extraSauce ? 3 : 0);
     const key = `${item.id}-${options.isCombo ? "combo" : "single"}-${options.extraSauce ? "dip" : "plain"}`;
 
     setCart((prev) => {

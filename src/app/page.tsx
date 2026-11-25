@@ -1,5 +1,5 @@
-import { BurgerizzrExperience } from "@/components/BurgerizzrExperience";
+import { HalaBurgerExperience } from "@/components/HalaBurgerExperience";
 
 export default function HomePage() {
-  return <BurgerizzrExperience />;
+  return <HalaBurgerExperience />;
 }

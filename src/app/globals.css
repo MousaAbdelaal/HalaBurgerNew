@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --red: #ce0e2d;
-  --red-dark: #9e0921;
+  --brand: #fdbe13;
+  --brand-dark: #e0a300;
+  --brand-text: #9a6f00;
   --dark: #111111;
   --cream: #fffcf2;
   --surface: #fafafa;
@@ -12,7 +13,7 @@
 @theme inline {
   --color-background: var(--cream);
   --color-foreground: var(--dark);
-  --color-brand-red: var(--red);
+  --color-brand-gold: var(--brand);
   --font-sans: var(--font-cairo), var(--font-jakarta), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-jakarta), var(--font-cairo), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }

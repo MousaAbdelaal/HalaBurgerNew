@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Minus, Plus, ShoppingBag, Store, Trash2, Truck, X } from "lucide-react";
-import { BRANCHES, COPY, type Lang, type MenuItem } from "@/data/burgerizzr";
+import { BRANCHES, COPY, type Lang, type MenuItem } from "@/data/halaburger";
 
 export interface CartEntry {
   key: string;
@@ -42,9 +42,10 @@ export function OrderDrawer({
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
 
   const subtotal = items.reduce((sum, entry) => sum + entry.unitPrice * entry.quantity, 0);
+  const cashbackReward = (subtotal * 0.15).toFixed(2);
 
   const handleCheckout = () => {
-    const code = `BGZ-${Math.floor(1000 + Math.random() * 9000)}`;
+    const code = `HLB-${Math.floor(1000 + Math.random() * 9000)}`;
     setOrderNumber(code);
     onClearCart();
   };
@@ -72,7 +73,7 @@ export function OrderDrawer({
           >
             <div className="flex items-center justify-between border-b border-[#EEEEEE] px-6 py-4">
               <div className="flex items-center gap-2.5">
-                <ShoppingBag className="h-5 w-5 text-[#CE0E2D]" />
+                <ShoppingBag className="h-5 w-5 text-[#D99B00]" />
                 <h2 className="text-base font-black uppercase tracking-wider text-[#111111]">
                   {COPY.cart.title[lang]}
                 </h2>
@@ -93,7 +94,7 @@ export function OrderDrawer({
                   onClick={() => onChangeFulfillment("pickup")}
                   className={`inline-flex items-center justify-center gap-1.5 rounded-full border py-2.5 text-xs font-black uppercase tracking-wider transition ${
                     fulfillment === "pickup"
-                      ? "border-[#CE0E2D] bg-[#CE0E2D] text-white"
+                      ? "border-[#111111] bg-[#FDBE13] text-[#111111]"
                       : "border-[#DDDDDD] bg-white text-[#555555]"
                   }`}
                 >
@@ -105,7 +106,7 @@ export function OrderDrawer({
                   onClick={() => onChangeFulfillment("delivery")}
                   className={`inline-flex items-center justify-center gap-1.5 rounded-full border py-2.5 text-xs font-black uppercase tracking-wider transition ${
                     fulfillment === "delivery"
-                      ? "border-[#CE0E2D] bg-[#CE0E2D] text-white"
+                      ? "border-[#111111] bg-[#FDBE13] text-[#111111]"
                       : "border-[#DDDDDD] bg-white text-[#555555]"
                   }`}
                 >
@@ -122,7 +123,7 @@ export function OrderDrawer({
                 >
                   {BRANCHES.map((b) => (
                     <option key={b.id} value={b.id}>
-                      {b.city[lang]} — {b.name[lang]}
+                      {b.zone[lang]} — {b.name[lang]}
                     </option>
                   ))}
                 </select>
@@ -140,12 +141,12 @@ export function OrderDrawer({
                   </h3>
                   <p className="mt-2 text-sm text-[#666666]">
                     {COPY.cart.confirmedBody[lang]}{" "}
-                    <span className="font-black text-[#CE0E2D]">{orderNumber}</span>
+                    <span className="font-black text-[#111111]">{orderNumber}</span>
                   </p>
                   <button
                     type="button"
                     onClick={closeAll}
-                    className="mt-6 rounded-full bg-[#111111] px-6 py-3 text-xs font-black uppercase tracking-wider text-white"
+                    className="mt-6 rounded-full bg-[#111111] px-6 py-3 text-xs font-black uppercase tracking-wider text-[#FDBE13]"
                   >
                     {lang === "ar" ? "العودة للقائمة" : "Back to Menu"}
                   </button>
@@ -176,11 +177,11 @@ export function OrderDrawer({
                               : "Single"}
                           {entry.extraSauce
                             ? lang === "ar"
-                              ? " • + صوص إضافي"
-                              : " • + Extra Dip"
+                              ? " • + صوص هلا"
+                              : " • + Hala Sauce"
                             : ""}
                         </p>
-                        <div className="mt-1 text-xs font-black text-[#CE0E2D]">
+                        <div className="mt-1 text-xs font-black text-[#9A6F00]">
                           {entry.unitPrice * entry.quantity} {COPY.menu.sar[lang]}
                         </div>
                       </div>
@@ -192,7 +193,7 @@ export function OrderDrawer({
                           className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#FAFAFA] text-[#111111]"
                         >
                           {entry.quantity === 1 ? (
-                            <Trash2 className="h-3.5 w-3.5 text-[#CE0E2D]" />
+                            <Trash2 className="h-3.5 w-3.5 text-rose-600" />
                           ) : (
                             <Minus className="h-3.5 w-3.5" />
                           )}
@@ -216,7 +217,13 @@ export function OrderDrawer({
 
             {items.length > 0 && !orderNumber && (
               <div className="border-t border-[#EEEEEE] bg-white p-6">
-                <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#9A6F00]">
+                  <span>{COPY.cart.cashbackHint[lang]}</span>
+                  <span className="font-black">
+                    +{cashbackReward} {COPY.menu.sar[lang]}
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center justify-between text-sm">
                   <span className="font-semibold text-[#666666]">{COPY.cart.subtotal[lang]}</span>
                   <span className="text-xl font-black text-[#111111]">
                     {subtotal} {COPY.menu.sar[lang]}
@@ -225,7 +232,7 @@ export function OrderDrawer({
                 <button
                   type="button"
                   onClick={handleCheckout}
-                  className="mt-4 w-full rounded-full bg-[#CE0E2D] py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-[#CE0E2D]/25 transition hover:bg-[#b50c27]"
+                  className="mt-4 w-full rounded-full bg-[#FDBE13] py-3.5 text-xs font-black uppercase tracking-wider text-[#111111] shadow-lg shadow-[#FDBE13]/25 transition hover:bg-[#e5aa09]"
                 >
                   {COPY.cart.checkout[lang]}
                 </button>

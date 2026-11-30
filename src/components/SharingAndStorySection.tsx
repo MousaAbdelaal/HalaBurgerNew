@@ -13,6 +13,8 @@ import {
 } from "@/data/halaburger";
 import { Reveal } from "./MotionPrimitives";
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 interface SharingAndStorySectionProps {
   lang: Lang;
   items: MenuItem[];
@@ -46,7 +48,7 @@ export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndSt
             <Reveal className="group relative overflow-hidden rounded-lg border border-[#EEEEEE] bg-white">
               <div className="relative aspect-[16/10] w-full overflow-hidden">
                 <Image
-                  src="/images/hero-burger.jpg"
+                  src={`${BASE_PATH}/images/hero-burger.jpg`}
                   alt={COPY.qualitySection.photo1Caption[lang]}
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
@@ -61,7 +63,7 @@ export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndSt
             <Reveal delay={0.08} className="group relative overflow-hidden rounded-lg border border-[#EEEEEE] bg-white">
               <div className="relative aspect-[16/10] w-full overflow-hidden">
                 <Image
-                  src="/images/spicy-chicken.jpg"
+                  src={`${BASE_PATH}/images/spicy-chicken.jpg`}
                   alt={COPY.qualitySection.photo2Caption[lang]}
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"

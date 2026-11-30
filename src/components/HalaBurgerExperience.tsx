@@ -17,6 +17,8 @@ import { BranchesAndAppSection } from "./BranchesAndAppSection";
 import { OrderDrawer, type CartEntry } from "./OrderDrawer";
 import { Footer } from "./Footer";
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export interface AddToCartOptions {
   selectedOptions?: MenuModifierOption[];
   extraSauce?: boolean;
@@ -58,7 +60,7 @@ export function HalaBurgerExperience({ initialData }: HalaBurgerExperienceProps)
       try {
         const deliveryType = mode === "delivery" ? "d" : "p";
         const res = await fetch(
-          `/api/taker-menu.php?branchId=${encodeURIComponent(branchId)}&deliveryType=${deliveryType}`,
+          `${BASE_PATH}/api/taker-menu.php?branchId=${encodeURIComponent(branchId)}&deliveryType=${deliveryType}`,
           { signal: controller.signal }
         );
         const contentType = res.headers.get("content-type") ?? "";
@@ -92,7 +94,7 @@ export function HalaBurgerExperience({ initialData }: HalaBurgerExperienceProps)
     const controller = new AbortController();
     const branchId = initialData.activeBranchId || "27";
 
-    fetch(`/api/taker-menu.php?branchId=${encodeURIComponent(branchId)}&deliveryType=p`, {
+    fetch(`${BASE_PATH}/api/taker-menu.php?branchId=${encodeURIComponent(branchId)}&deliveryType=p`, {
       signal: controller.signal,
     })
       .then(async (res) => {

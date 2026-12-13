@@ -27,6 +27,7 @@ import {
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { OrderDrawer, type CartEntry } from "./OrderDrawer";
+import { withBasePath } from "./MenuImage";
 
 export interface AddToCartOptions {
   selectedOptions?: MenuModifierOption[];
@@ -102,7 +103,7 @@ export function SiteProvider({ initialData, children }: SiteProviderProps) {
       try {
         const deliveryType = mode === "delivery" ? "d" : "p";
         const res = await fetch(
-          `/api/taker-menu.php?branchId=${encodeURIComponent(branchId)}&deliveryType=${deliveryType}`,
+          `${withBasePath("/api/taker-menu.php")}?branchId=${encodeURIComponent(branchId)}&deliveryType=${deliveryType}`,
           { signal: controller.signal }
         );
         const contentType = res.headers.get("content-type") ?? "";
@@ -136,7 +137,7 @@ export function SiteProvider({ initialData, children }: SiteProviderProps) {
     const controller = new AbortController();
     const branchId = initialData.activeBranchId || "27";
 
-    fetch(`/api/taker-menu.php?branchId=${encodeURIComponent(branchId)}&deliveryType=p`, {
+    fetch(`${withBasePath("/api/taker-menu.php")}?branchId=${encodeURIComponent(branchId)}&deliveryType=p`, {
       signal: controller.signal,
     })
       .then(async (res) => {

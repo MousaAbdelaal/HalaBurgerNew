@@ -4,10 +4,20 @@ import { useState } from "react";
 import Image from "next/image";
 import type { MenuItem } from "@/data/menu";
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+export function withBasePath(path: string): string {
+  if (!path.startsWith("/") || !BASE_PATH) return path;
+  if (path.startsWith(`${BASE_PATH}/`)) return path;
+  return `${BASE_PATH}${path}`;
+}
+
 export function getFallbackFoodImage(item?: Pick<MenuItem, "category" | "isSpicy" | "name">): string {
-  if (!item) return "/images/hero-burger.jpg";
+  if (!item) return withBasePath("/images/hero-burger.jpg");
   const text = `${item.category} ${item.name.en} ${item.name.ar}`.toLowerCase();
-  if (text.includes("box") || text.includes("بوكس")) return "/images/sharing-box.jpg";
+  if (text.includes("box") || text.includes("بوكس")) {
+    return withBasePath("/images/sharing-box.jpg");
+  }
   if (
     text.includes("fries") ||
     text.includes("wrap") ||
@@ -16,7 +26,7 @@ export function getFallbackFoodImage(item?: Pick<MenuItem, "category" | "isSpicy
     text.includes("بطاطس") ||
     text.includes("راب")
   ) {
-    return "/images/sides-fries.jpg";
+    return withBasePath("/images/sides-fries.jpg");
   }
   if (
     item.isSpicy ||
@@ -27,12 +37,17 @@ export function getFallbackFoodImage(item?: Pick<MenuItem, "category" | "isSpicy
     text.includes("ناشفيل") ||
     text.includes("كريسبي")
   ) {
-    return "/images/spicy-chicken.jpg";
+    return withBasePath("/images/spicy-chicken.jpg");
   }
-  if (text.includes("old") || text.includes("classic") || text.includes("أولد") || text.includes("كلاسيك")) {
-    return "/images/classic-beef.jpg";
+  if (
+    text.includes("old") ||
+    text.includes("classic") ||
+    text.includes("أولد") ||
+    text.includes("كلاسيك")
+  ) {
+    return withBasePath("/images/classic-beef.jpg");
   }
-  return "/images/hero-burger.jpg";
+  return withBasePath("/images/hero-burger.jpg");
 }
 
 interface MenuImageProps {
@@ -53,7 +68,9 @@ export function MenuImage({
   className,
 }: MenuImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const resolvedSrc = failedSrc === src ? fallbackSrc : src || fallbackSrc;
+  const normalizedSrc = withBasePath(src);
+  const normalizedFallback = withBasePath(fallbackSrc);
+  const resolvedSrc = failedSrc === normalizedSrc ? normalizedFallback : normalizedSrc || normalizedFallback;
 
   return (
     <Image
@@ -65,8 +82,8 @@ export function MenuImage({
       sizes={sizes}
       className={className}
       onError={() => {
-        if (resolvedSrc !== fallbackSrc) {
-          setFailedSrc(src);
+        if (resolvedSrc !== normalizedFallback) {
+          setFailedSrc(normalizedSrc);
         }
       }}
     />

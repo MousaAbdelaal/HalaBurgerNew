@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Cairo, Plus_Jakarta_Sans } from "next/font/google";
+import { SiteProvider } from "@/components/SiteProvider";
+import { fetchTakerBranchesAndMenu } from "@/lib/taker";
 import "./globals.css";
 
 const jakartaSans = Plus_Jakarta_Sans({
@@ -15,30 +17,32 @@ const cairoArabic = Cairo({
 });
 
 export const metadata: Metadata = {
-  title: "Hala Burger | هلا برجر — Black Angus Smash & Crispy Burgers",
+  title: "هلا برجر | Hala Burger — سماش بلاك أنجوس ودجاج كريسبي في الرياض",
   description:
-    "Saudi craft burger chain in Riyadh since 2015 — Black Angus smash burgers, Nashville crispy chicken, flat burgers, party boxes, and 15% cashback at www.halaburger.com.",
+    "هلا برجر في الرياض منذ ٢٠١٥ — برجر سماش بلاك أنجوس، دجاج ناشفيل كريسبي، فروعنا في الرياض، وكاش باك ١٥٪ عبر www.halaburger.com.",
   icons: {
     icon: "https://images.taker.io/halaburger/1722089863_i5q2Vx.png",
   },
   openGraph: {
-    title: "Hala Burger | هلا برجر",
+    title: "هلا برجر | Hala Burger",
     description:
-      "Black Angus smash burgers, Nashville crispy chicken & 15% cashback in Riyadh — www.halaburger.com",
+      "برجر سماش بلاك أنجوس ودجاج كريسبي في الرياض — www.halaburger.com",
     url: "https://www.halaburger.com",
     images: ["https://images.taker.io/halaburger/1722090064_DixLCr.png"],
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const initialData = await fetchTakerBranchesAndMenu(27, "p");
+
   return (
     <html
-      lang="en"
-      dir="ltr"
+      lang="ar"
+      dir="rtl"
       className={`${jakartaSans.variable} ${cairoArabic.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full bg-[#FFFCF2] text-[#111111] selection:bg-[#FDBE13] selection:text-[#111111]">
-        {children}
+        <SiteProvider initialData={initialData}>{children}</SiteProvider>
       </body>
     </html>
   );

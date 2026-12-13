@@ -135,6 +135,9 @@ function mapBranch(raw: TakerBranchRaw): Branch {
   const arName = (raw.name?.ar ?? "").trim() || meta.arName;
   const rawHours = (raw.working_hours ?? "").split(",")[0]?.trim() || "11:00 AM - 2:30 AM";
 
+  const cleanHoursEn = rawHours.replace("Next day ", "");
+  const cleanHoursAr = cleanHoursEn.replace(/\bAM\b/g, "ص").replace(/\bPM\b/g, "م");
+
   return {
     id: String(raw.id),
     takerId: raw.id,
@@ -146,15 +149,15 @@ function mapBranch(raw: TakerBranchRaw): Branch {
       ar: (raw.address ?? "").trim() || `${arName}، الرياض`,
     },
     hours: {
-      en: rawHours.replace("Next day ", ""),
-      ar: rawHours.replace("Next day ", ""),
+      en: cleanHoursEn,
+      ar: cleanHoursAr,
     },
     workingNow: Boolean(raw.working_now),
     curbside: Boolean(raw.is_curbside),
     pickup: Boolean(raw.is_pickup),
     deliveryFee: Number(raw.delivery_fee ?? 9),
     minOrder: Number(raw.min_order ?? 44),
-    phone: raw.phone ?? undefined,
+    phone: raw.phone?.trim() || "[رقم هاتف الفرع - يضاف لاحقاً]",
     latitude: raw.latitude ?? undefined,
     longitude: raw.longitude ?? undefined,
     lateNight: rawHours.includes("02:") || rawHours.includes("03:"),

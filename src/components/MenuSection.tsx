@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Flame, Loader2, MapPin, Plus, SlidersHorizontal, X } from "lucide-react";
+import { Flame, Loader2, MapPin, Plus, SlidersHorizontal, X } from "lucide-react";
 import {
   COPY,
   type Branch,
@@ -12,7 +11,8 @@ import {
   type MenuItem,
   type MenuModifierOption,
 } from "@/data/halaburger";
-import type { AddToCartOptions } from "./HalaBurgerExperience";
+import { getFallbackFoodImage, MenuImage } from "./MenuImage";
+import type { AddToCartOptions } from "./SiteProvider";
 import { Reveal } from "./MotionPrimitives";
 
 interface MenuSectionProps {
@@ -38,27 +38,30 @@ export function MenuSection({
 }: MenuSectionProps) {
   const [category, setCategory] = useState<string>("all");
   const [spicyOnly, setSpicyOnly] = useState(false);
-  const [showAll, setShowAll] = useState(false);
   const [customizing, setCustomizing] = useState<MenuItem | null>(null);
   const [selectedByModifier, setSelectedByModifier] = useState<Record<number, MenuModifierOption[]>>({});
   const [extraSauce, setExtraSauce] = useState(false);
 
-  const ArrowIcon = lang === "ar" ? ArrowLeft : ArrowRight;
-
   const activeCategory =
     category === "all" || categories.some((c) => c.id === category) ? category : "all";
 
-  const filteredItems = useMemo(() => {
-    const list = items.filter((item) => {
-      const catMatch = activeCategory === "all" || item.category === activeCategory;
-      const spicyMatch = !spicyOnly || Boolean(item.isSpicy);
-      return catMatch && spicyMatch;
-    });
-    if (activeCategory === "all" && !spicyOnly && !showAll) {
-      return list.slice(0, 8);
-    }
-    return list;
-  }, [items, activeCategory, spicyOnly, showAll]);
+  const groupedSections = useMemo(() => {
+    const targetCategories =
+      activeCategory === "all"
+        ? categories
+        : categories.filter((c) => c.id === activeCategory);
+
+    return targetCategories
+      .map((cat) => ({
+        category: cat,
+        items: items.filter((item) => {
+          const catMatch = item.category === cat.id;
+          const spicyMatch = !spicyOnly || Boolean(item.isSpicy);
+          return catMatch && spicyMatch;
+        }),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [categories, items, activeCategory, spicyOnly]);
 
   const openCustomize = (item: MenuItem) => {
     const defaults: Record<number, MenuModifierOption[]> = {};
@@ -78,7 +81,12 @@ export function MenuSection({
     setCustomizing(item);
   };
 
-  const toggleOption = (modId: number, multiChoice: boolean, max: number, option: MenuModifierOption) => {
+  const toggleOption = (
+    modId: number,
+    multiChoice: boolean,
+    max: number,
+    option: MenuModifierOption
+  ) => {
     if (option.outOfStock) return;
     setSelectedByModifier((prev) => {
       const current = prev[modId] ?? [];
@@ -108,27 +116,28 @@ export function MenuSection({
   }, [customizing, flatSelectedOptions, extraSauce]);
 
   return (
-    <section id="menu" className="bg-[#FFFCF2] py-20 lg:py-[88px]">
-      <div className="mx-auto max-w-[1440px] px-5 lg:px-16">
+    <section id="menu" className="bg-[#FFFCF2] py-12 sm:py-16 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-16">
         <Reveal className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
-            <div className="mb-2.5 text-xs font-extrabold uppercase tracking-[3px] text-[#9A6F00]">
+            <div className="mb-2.5 text-xs font-extrabold uppercase tracking-[2.5px] text-[#9A6F00]">
               {COPY.menu.eyebrow[lang]}
             </div>
-            <h2 className="text-4xl font-black uppercase leading-none text-[#111111] sm:text-[52px]">
+            <h1 className="text-4xl font-black uppercase leading-tight text-[#111111] sm:text-[52px]">
               {COPY.menu.heading[lang]}
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm text-[#666666]">{COPY.menu.subheading[lang]}</p>
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm text-[#666666] sm:text-base">
+              {COPY.menu.subheading[lang]}
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            {/* Branch live menu selector */}
             <label className="inline-flex items-center gap-2 border border-[#DDDDDD] bg-white px-3.5 py-2 text-xs font-bold text-[#111111]">
               <MapPin className="h-3.5 w-3.5 text-[#9A6F00]" />
               <select
                 value={activeBranch?.id ?? ""}
                 onChange={(e) => onSelectBranch(e.target.value)}
-                aria-label="Select branch menu"
+                aria-label={lang === "ar" ? "اختر الفرع" : "Select branch menu"}
                 className="bg-transparent text-xs font-bold text-[#111111] outline-none"
               >
                 {branches.map((b) => (
@@ -143,7 +152,7 @@ export function MenuSection({
             <button
               type="button"
               onClick={() => setSpicyOnly((prev) => !prev)}
-              className={`inline-flex items-center gap-2 border px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${
+              className={`inline-flex items-center gap-2 border px-4 py-2 text-xs font-bold transition ${
                 spicyOnly
                   ? "border-[#111111] bg-[#111111] text-[#FDBE13]"
                   : "border-[#DDDDDD] bg-white text-[#555555] hover:border-[#111111] hover:text-[#111111]"
@@ -152,36 +161,21 @@ export function MenuSection({
               <Flame className="h-3.5 w-3.5" />
               <span>{COPY.menu.spicyOnly[lang]}</span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setCategory("all");
-                setSpicyOnly(false);
-                setShowAll((prev) => !prev);
-              }}
-              className="inline-flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-[1px] text-[#9A6F00] transition hover:text-[#111111]"
-            >
-              <span>
-                {showAll
-                  ? lang === "ar"
-                    ? "عرض الأصناف المميزة"
-                    : "Show Top 8"
-                  : lang === "ar"
-                    ? `عرض القائمة كاملة (${items.length})`
-                    : `View All (${items.length})`}
-              </span>
-              <ArrowIcon className="h-4 w-4" />
-            </button>
           </div>
         </Reveal>
 
-        {/* Dynamic Taker.io Categories */}
-        <div className="mb-8 flex flex-wrap gap-2 border-b border-[#EEEEEE] pb-6">
+        {/* Category filter tabs */}
+        <div
+          role="tablist"
+          aria-label={lang === "ar" ? "فئات القائمة" : "Menu categories"}
+          className="mb-10 flex flex-wrap gap-2 border-b border-[#EEEEEE] pb-6"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={activeCategory === "all"}
             onClick={() => setCategory("all")}
-            className={`border px-5 py-2.5 text-xs font-bold uppercase tracking-[0.8px] transition ${
+            className={`border px-5 py-2.5 text-xs font-bold transition ${
               activeCategory === "all"
                 ? "border-[#FDBE13] bg-[#FDBE13] text-[#111111]"
                 : "border-[#DDDDDD] bg-white text-[#555555] hover:border-[#FDBE13] hover:text-[#111111]"
@@ -196,8 +190,10 @@ export function MenuSection({
               <button
                 key={cat.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setCategory(cat.id)}
-                className={`border px-5 py-2.5 text-xs font-bold uppercase tracking-[0.8px] transition ${
+                className={`border px-5 py-2.5 text-xs font-bold transition ${
                   active
                     ? "border-[#FDBE13] bg-[#FDBE13] text-[#111111]"
                     : "border-[#DDDDDD] bg-white text-[#555555] hover:border-[#FDBE13] hover:text-[#111111]"
@@ -209,116 +205,130 @@ export function MenuSection({
           })}
         </div>
 
-        <motion.div layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <AnimatePresence mode="popLayout">
-            {filteredItems.map((item) => {
-              const hasModifiers = Boolean(item.modifiers && item.modifiers.length > 0);
-              return (
-                <motion.article
-                  layout
-                  key={item.id}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  whileHover={{ y: -6 }}
-                  transition={{ duration: 0.2 }}
-                  className={`group flex flex-col border border-[#EEEEEE] bg-white transition-shadow hover:shadow-[0_12px_32px_rgba(0,0,0,0.1)] ${
-                    item.outOfStock ? "opacity-65" : ""
-                  }`}
-                >
-                  <div className="relative h-[210px] overflow-hidden bg-[#FAFAFA]">
-                    <Image
-                      src={item.image}
-                      alt={item.name[lang]}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      className="object-cover transition duration-400 group-hover:scale-107"
-                    />
-                    {item.outOfStock ? (
-                      <span className="absolute start-3 top-3 bg-[#111111] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[1.5px] text-white">
-                        {COPY.menu.outOfStock[lang]}
-                      </span>
-                    ) : item.badge ? (
-                      <span
-                        className={`absolute start-3 top-3 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[1.5px] ${
-                          item.badge.tone === "gold"
-                            ? "bg-[#FDBE13] text-[#111111]"
-                            : "bg-[#111111] text-white"
+        {/* Grouped Menu Sections */}
+        {groupedSections.length === 0 ? (
+          <div className="border border-[#EEEEEE] bg-white p-10 text-center text-sm font-bold text-[#666666]">
+            {lang === "ar"
+              ? "لا توجد أصناف مطابقة للفلتر المحدد حالياً."
+              : "No items match the selected filter."}
+          </div>
+        ) : (
+          <div className="space-y-14">
+            {groupedSections.map((group) => (
+              <div key={group.category.id}>
+                <div className="mb-5 flex items-center justify-between border-b border-[#EAEAEA] pb-3">
+                  <div className="flex items-center gap-3">
+                    <span className="h-6 w-1.5 bg-[#FDBE13]" />
+                    <h2 className="text-2xl font-black text-[#111111]">
+                      {group.category.name[lang]}
+                    </h2>
+                  </div>
+                  <span className="text-xs font-bold text-[#777777]">
+                    {group.items.length} {lang === "ar" ? "صنف" : "items"}
+                  </span>
+                </div>
+
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                  {group.items.map((item) => {
+                    const hasModifiers = Boolean(item.modifiers && item.modifiers.length > 0);
+                    return (
+                      <article
+                        key={item.id}
+                        className={`group flex flex-col border border-[#EEEEEE] bg-white transition-shadow hover:shadow-[0_12px_32px_rgba(0,0,0,0.1)] ${
+                          item.outOfStock ? "opacity-65" : ""
                         }`}
                       >
-                        {item.badge.label[lang]}
-                      </span>
-                    ) : null}
+                        <div className="relative h-[210px] overflow-hidden bg-[#FAFAFA]">
+                          <MenuImage
+                            src={item.image}
+                            fallbackSrc={getFallbackFoodImage(item)}
+                            alt={item.name[lang]}
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                            className="object-cover transition duration-400 group-hover:scale-105"
+                          />
+                          {item.outOfStock ? (
+                            <span className="absolute start-3 top-3 bg-[#111111] px-2.5 py-1 text-[10px] font-bold text-white">
+                              {COPY.menu.outOfStock[lang]}
+                            </span>
+                          ) : item.badge ? (
+                            <span
+                              className={`absolute start-3 top-3 px-2.5 py-1 text-[10px] font-bold ${
+                                item.badge.tone === "gold"
+                                  ? "bg-[#FDBE13] text-[#111111]"
+                                  : "bg-[#111111] text-white"
+                              }`}
+                            >
+                              {item.badge.label[lang]}
+                            </span>
+                          ) : null}
 
-                    {item.calories > 0 && (
-                      <span className="absolute bottom-2.5 end-2.5 bg-black/75 px-2.5 py-1 text-[10px] font-bold text-white">
-                        {item.calories} {COPY.menu.kcal[lang]}
-                      </span>
-                    )}
-                  </div>
+                          {item.calories > 0 && (
+                            <span className="absolute bottom-2.5 end-2.5 bg-black/75 px-2.5 py-1 text-[10px] font-bold text-white">
+                              {item.calories} {COPY.menu.kcal[lang]}
+                            </span>
+                          )}
+                        </div>
 
-                  <div className="flex flex-1 flex-col justify-between px-5 pb-[22px] pt-[18px]">
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-[18px] font-bold uppercase leading-snug text-[#111111]">
-                          {item.name[lang]}
-                        </h3>
-                        {item.isSpicy && <Flame className="h-4 w-4 shrink-0 text-[#D97706]" />}
-                      </div>
-                      <p className="mt-2 line-clamp-2 text-[13px] leading-[1.6] text-[#777777]">
-                        {item.description[lang]}
-                      </p>
-                      {item.hasCashback && (
-                        <span className="mt-2 inline-block bg-[#FFF6D6] px-2 py-0.5 text-[10px] font-extrabold text-[#9A6F00]">
-                          {COPY.menu.cashbackTag[lang]}
-                        </span>
-                      )}
-                    </div>
+                        <div className="flex flex-1 flex-col justify-between px-5 pb-[22px] pt-[18px]">
+                          <div>
+                            <div className="flex items-start justify-between gap-2">
+                              <h3 className="text-[18px] font-bold leading-snug text-[#111111]">
+                                {item.name[lang]}
+                              </h3>
+                              {item.isSpicy && <Flame className="h-4 w-4 shrink-0 text-[#D97706]" />}
+                            </div>
+                            <p className="mt-2 line-clamp-3 text-[13px] leading-[1.6] text-[#666666]">
+                              {item.description[lang]}
+                            </p>
+                          </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-[#F2F2F2] pt-4">
-                      <div>
-                        <span className="text-xl font-black text-[#111111]">{item.price}</span>{" "}
-                        <span className="text-xs font-extrabold text-[#9A6F00]">
-                          {COPY.menu.sar[lang]}
-                        </span>
-                      </div>
+                          <div className="mt-4 flex items-center justify-between border-t border-[#F2F2F2] pt-4">
+                            <div>
+                              <span className="text-xl font-black text-[#111111]">{item.price}</span>{" "}
+                              <span className="text-xs font-extrabold text-[#9A6F00]">
+                                {COPY.menu.sar[lang]}
+                              </span>
+                            </div>
 
-                      <div className="flex items-center gap-1.5">
-                        {hasModifiers && (
-                          <button
-                            type="button"
-                            disabled={item.outOfStock}
-                            onClick={() => openCustomize(item)}
-                            aria-label={COPY.menu.customize[lang]}
-                            className="inline-flex h-9 w-9 items-center justify-center border border-[#DDDDDD] bg-white text-[#333333] transition hover:border-[#111111] disabled:opacity-40"
-                          >
-                            <SlidersHorizontal className="h-4 w-4" />
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          disabled={item.outOfStock}
-                          onClick={() =>
-                            hasModifiers
-                              ? openCustomize(item)
-                              : onAddToCart(item, { selectedOptions: [], extraSauce: false })
-                          }
-                          className="inline-flex items-center gap-1.5 bg-[#111111] px-4 py-2 text-[11px] font-black uppercase tracking-wider text-white transition hover:bg-[#FDBE13] hover:text-[#111111] disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                          <span>{COPY.menu.addToTray[lang]}</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </motion.article>
-              );
-            })}
-          </AnimatePresence>
-        </motion.div>
+                            <div className="flex items-center gap-1.5">
+                              {hasModifiers && (
+                                <button
+                                  type="button"
+                                  disabled={item.outOfStock}
+                                  onClick={() => openCustomize(item)}
+                                  aria-label={COPY.menu.customize[lang]}
+                                  className="inline-flex h-9 w-9 items-center justify-center border border-[#DDDDDD] bg-white text-[#333333] transition hover:border-[#111111] disabled:opacity-40"
+                                >
+                                  <SlidersHorizontal className="h-4 w-4" />
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                disabled={item.outOfStock}
+                                onClick={() =>
+                                  hasModifiers
+                                    ? openCustomize(item)
+                                    : onAddToCart(item, { selectedOptions: [], extraSauce: false })
+                                }
+                                className="inline-flex items-center gap-1.5 bg-[#111111] px-4 py-2 text-[11px] font-black text-white transition hover:bg-[#FDBE13] hover:text-[#111111] disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                <Plus className="h-3.5 w-3.5" />
+                                <span>{COPY.menu.addToTray[lang]}</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Real Taker.io Modifiers Modal */}
+      {/* Modifiers Modal */}
       <AnimatePresence>
         {customizing && (
           <motion.div
@@ -334,10 +344,10 @@ export function MenuSection({
               className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden border border-[#EEEEEE] bg-white shadow-2xl"
             >
               <div className="relative h-44 w-full shrink-0 bg-[#111111]">
-                <Image
+                <MenuImage
                   src={customizing.image}
+                  fallbackSrc={getFallbackFoodImage(customizing)}
                   alt={customizing.name[lang]}
-                  fill
                   sizes="512px"
                   className="object-cover"
                 />
@@ -351,7 +361,7 @@ export function MenuSection({
               </div>
 
               <div className="flex-1 overflow-y-auto p-6">
-                <h3 className="text-xl font-black uppercase text-[#111111]">
+                <h3 className="text-xl font-black text-[#111111]">
                   {customizing.name[lang]}
                 </h3>
                 <p className="mt-1 text-xs text-[#666666]">{customizing.description[lang]}</p>
@@ -362,7 +372,7 @@ export function MenuSection({
                     return (
                       <div key={mod.id} className="border-t border-[#EEEEEE] pt-4">
                         <div className="mb-2.5 flex items-center justify-between">
-                          <span className="text-xs font-black uppercase tracking-wider text-[#111111]">
+                          <span className="text-xs font-black text-[#111111]">
                             {mod.name[lang]}
                           </span>
                           {mod.required && (
@@ -433,7 +443,7 @@ export function MenuSection({
                     });
                     setCustomizing(null);
                   }}
-                  className="flex w-full items-center justify-center gap-2 bg-[#FDBE13] py-3.5 text-xs font-black uppercase tracking-wider text-[#111111] transition hover:bg-[#e5aa09]"
+                  className="flex w-full items-center justify-center gap-2 bg-[#FDBE13] py-3.5 text-xs font-black text-[#111111] transition hover:bg-[#e5aa09]"
                 >
                   <span>{COPY.menu.addToTray[lang]}</span>
                   <span>•</span>

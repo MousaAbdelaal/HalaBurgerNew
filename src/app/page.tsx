@@ -6,7 +6,7 @@ import { SharingAndStorySection } from "@/components/SharingAndStorySection";
 import { useSite } from "@/components/SiteProvider";
 
 export default function HomePage() {
-  const { lang, items, branches, dataSource, addToCart } = useSite();
+  const { lang, items, branches, dataSource } = useSite();
 
   useEffect(() => {
     if (window.location.hash === "#about") {
@@ -23,13 +23,8 @@ export default function HomePage() {
         items={items}
         branches={branches}
         dataSource={dataSource}
-        onQuickAdd={(item) => addToCart(item)}
       />
-      <SharingAndStorySection
-        lang={lang}
-        items={items}
-        onQuickAdd={(item) => addToCart(item)}
-      />
+      <SharingAndStorySection lang={lang} items={items} />
     </>
   );
 }

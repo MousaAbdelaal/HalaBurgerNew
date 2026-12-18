@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Flame, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Flame } from "lucide-react";
 import {
   BRAND_ASSETS,
   COPY,
@@ -19,10 +19,9 @@ import { Reveal } from "./MotionPrimitives";
 interface SharingAndStorySectionProps {
   lang: Lang;
   items: MenuItem[];
-  onQuickAdd: (item: MenuItem) => void;
 }
 
-export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndStorySectionProps) {
+export function SharingAndStorySection({ lang, items }: SharingAndStorySectionProps) {
   const featuredDishes = getFeaturedMenuItems(items, 4);
   const [activeTab, setActiveTab] = useState<BrandHubTab>("story");
   const currentTabData = COPY.brandHub.tabContent[activeTab];
@@ -30,7 +29,6 @@ export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndSt
 
   return (
     <>
-      {/* من نحن — About Us section inside Home page with #about anchor */}
       <section
         id="about"
         className="scroll-mt-24 border-t border-[#EEEEEE] bg-[#FAFAFA] py-16 sm:py-20 lg:py-[88px]"
@@ -40,7 +38,7 @@ export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndSt
             <div className="mb-3.5 text-xs font-extrabold uppercase tracking-[2.5px] text-[#9A6F00]">
               {COPY.qualitySection.eyebrow[lang]}
             </div>
-            <h2 className="mb-5 text-3xl font-black uppercase leading-tight text-[#111111] sm:text-5xl">
+            <h2 className="mb-5 text-3xl font-extrabold uppercase leading-tight text-[#111111] sm:text-5xl">
               {COPY.qualitySection.titleLine1[lang]}
               <br />
               <span className="text-[#E0A300]">{COPY.qualitySection.titleHighlight[lang]}</span>
@@ -84,7 +82,6 @@ export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndSt
             </Reveal>
           </div>
 
-          {/* Interactive Story / Cashback / Quality / Curbside tabs inside About Us */}
           <div className="mt-14">
             <div className="flex flex-col justify-between gap-4 border-b border-[#EAEAEA] pb-6 lg:flex-row lg:items-center">
               <div className="flex flex-wrap gap-2">
@@ -109,7 +106,7 @@ export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndSt
 
               <div className="inline-flex w-fit items-center gap-2.5 bg-[#111111] px-4 py-2.5 text-[#FDBE13]">
                 <span className="h-2 w-2 rounded-full bg-[#FDBE13]" />
-                <span className="text-xs font-black uppercase tracking-wider">
+                <span className="text-xs font-extrabold uppercase tracking-wider">
                   {COPY.brandHub.cashbackBadge[lang]}
                 </span>
               </div>
@@ -126,7 +123,7 @@ export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndSt
               >
                 <div className="mb-5 flex flex-col justify-between gap-4 border border-[#EEEEEE] bg-white p-6 md:flex-row md:items-center">
                   <div className="max-w-2xl">
-                    <h3 className="text-xl font-black text-[#111111] sm:text-2xl">
+                    <h3 className="text-xl font-extrabold text-[#111111] sm:text-2xl">
                       {currentTabData.title[lang]}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-[#666666]">
@@ -137,7 +134,7 @@ export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndSt
                     href={BRAND_ASSETS.websiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex w-fit items-center gap-2 bg-[#111111] px-5 py-3 text-xs font-black uppercase tracking-wider text-[#FDBE13] transition hover:bg-[#FDBE13] hover:text-[#111111]"
+                    className="inline-flex w-fit items-center gap-2 bg-[#111111] px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-[#FDBE13] transition hover:bg-[#FDBE13] hover:text-[#111111]"
                   >
                     <span>www.halaburger.com</span>
                     <ArrowUpRight className="h-4 w-4" />
@@ -150,7 +147,7 @@ export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndSt
                       key={card.title.en}
                       className="group border border-[#EEEEEE] bg-white p-6 transition-colors duration-200 hover:border-[#FDBE13] hover:bg-[#FDBE13]"
                     >
-                      <span className="inline-block text-2xl font-black text-[#9A6F00] transition-colors group-hover:text-[#111111]/75">
+                      <span className="inline-block text-2xl font-extrabold text-[#9A6F00] transition-colors group-hover:text-[#111111]/75">
                         {card.metric}
                       </span>
                       <h4 className="mt-3 text-base font-extrabold uppercase text-[#111111] sm:text-lg">
@@ -168,7 +165,6 @@ export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndSt
         </div>
       </section>
 
-      {/* أطباق مختارة — Featured Dishes preview linking to full Menu page */}
       <section className="border-t border-[#EEEEEE] bg-[#FFFCF2] py-16 sm:py-20 lg:py-[88px]">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-16">
           <Reveal className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -176,7 +172,7 @@ export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndSt
               <div className="mb-2.5 text-xs font-extrabold uppercase tracking-[2.5px] text-[#9A6F00]">
                 {COPY.featuredSection.eyebrow[lang]}
               </div>
-              <h2 className="text-3xl font-black uppercase leading-tight text-[#111111] sm:text-5xl">
+              <h2 className="text-3xl font-extrabold uppercase leading-tight text-[#111111] sm:text-5xl">
                 {COPY.featuredSection.heading[lang]}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#666666] sm:text-base">
@@ -186,7 +182,7 @@ export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndSt
 
             <Link
               href="/menu"
-              className="inline-flex w-fit items-center gap-2 bg-[#FDBE13] px-6 py-3.5 text-xs font-black uppercase tracking-wider text-[#111111] transition hover:bg-[#e5aa09]"
+              className="inline-flex w-fit items-center gap-2 bg-[#FDBE13] px-6 py-3.5 text-xs font-extrabold uppercase tracking-wider text-[#111111] transition hover:bg-[#e5aa09]"
             >
               <span>{COPY.featuredSection.viewAllCta[lang]}</span>
               <ArrowIcon className="h-4 w-4" />
@@ -235,20 +231,19 @@ export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndSt
 
                   <div className="mt-5 flex items-center justify-between border-t border-[#F2F2F2] pt-4">
                     <div>
-                      <span className="text-xl font-black text-[#111111]">{item.price}</span>{" "}
-                      <span className="text-xs font-extrabold text-[#9A6F00]">
+                      <span className="text-xl font-extrabold text-[#111111]">{item.price}</span>{" "}
+                      <span className="text-xs font-bold text-[#9A6F00]">
                         {COPY.menu.sar[lang]}
                       </span>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onQuickAdd(item)}
-                      className="inline-flex items-center gap-1.5 bg-[#111111] px-4 py-2 text-[11px] font-black text-white transition hover:bg-[#FDBE13] hover:text-[#111111]"
+                    <Link
+                      href="/menu"
+                      className="inline-flex items-center gap-1.5 bg-[#111111] px-4 py-2 text-[11px] font-bold text-white transition hover:bg-[#FDBE13] hover:text-[#111111]"
                     >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>{COPY.menu.addToTray[lang]}</span>
-                    </button>
+                      <span>{lang === "ar" ? "في القائمة" : "View Menu"}</span>
+                      <ArrowIcon className="h-3.5 w-3.5" />
+                    </Link>
                   </div>
                 </div>
               </article>
@@ -258,7 +253,7 @@ export function SharingAndStorySection({ lang, items, onQuickAdd }: SharingAndSt
           <div className="mt-8 text-center sm:hidden">
             <Link
               href="/menu"
-              className="inline-flex w-full items-center justify-center gap-2 bg-[#111111] px-6 py-3.5 text-xs font-black text-[#FDBE13]"
+              className="inline-flex w-full items-center justify-center gap-2 bg-[#111111] px-6 py-3.5 text-xs font-extrabold text-[#FDBE13]"
             >
               <span>{COPY.featuredSection.viewAllCta[lang]}</span>
               <ArrowIcon className="h-4 w-4" />

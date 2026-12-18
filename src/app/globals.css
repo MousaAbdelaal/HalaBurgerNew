@@ -14,14 +14,14 @@
   --color-background: var(--cream);
   --color-foreground: var(--dark);
   --color-brand-gold: var(--brand);
-  --font-sans: var(--font-cairo), var(--font-jakarta), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-cairo), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-baloo), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-baloo), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 
 body {
   background-color: var(--cream);
   color: var(--dark);
-  font-family: var(--font-cairo), var(--font-jakarta), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-baloo), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   overflow-x: hidden;
 }
 

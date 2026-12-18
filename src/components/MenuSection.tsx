@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Flame, Loader2, MapPin, Plus, SlidersHorizontal, X } from "lucide-react";
+import { Flame, Loader2, MapPin, SlidersHorizontal, X } from "lucide-react";
 import {
   COPY,
   type Branch,
@@ -12,7 +12,6 @@ import {
   type MenuModifierOption,
 } from "@/data/halaburger";
 import { getFallbackFoodImage, MenuImage } from "./MenuImage";
-import type { AddToCartOptions } from "./SiteProvider";
 import { Reveal } from "./MotionPrimitives";
 
 interface MenuSectionProps {
@@ -23,7 +22,6 @@ interface MenuSectionProps {
   activeBranch?: Branch;
   loadingMenu: boolean;
   onSelectBranch: (branchId: string) => void;
-  onAddToCart: (item: MenuItem, options?: AddToCartOptions) => void;
 }
 
 export function MenuSection({
@@ -34,13 +32,11 @@ export function MenuSection({
   activeBranch,
   loadingMenu,
   onSelectBranch,
-  onAddToCart,
 }: MenuSectionProps) {
   const [category, setCategory] = useState<string>("all");
   const [spicyOnly, setSpicyOnly] = useState(false);
-  const [customizing, setCustomizing] = useState<MenuItem | null>(null);
+  const [viewingItem, setViewingItem] = useState<MenuItem | null>(null);
   const [selectedByModifier, setSelectedByModifier] = useState<Record<number, MenuModifierOption[]>>({});
-  const [extraSauce, setExtraSauce] = useState(false);
 
   const activeCategory =
     category === "all" || categories.some((c) => c.id === category) ? category : "all";
@@ -63,7 +59,7 @@ export function MenuSection({
       .filter((group) => group.items.length > 0);
   }, [categories, items, activeCategory, spicyOnly]);
 
-  const openCustomize = (item: MenuItem) => {
+  const openOptions = (item: MenuItem) => {
     const defaults: Record<number, MenuModifierOption[]> = {};
     for (const mod of item.modifiers ?? []) {
       const def = mod.options.filter((o) => o.isDefault && !o.outOfStock);
@@ -77,8 +73,7 @@ export function MenuSection({
       }
     }
     setSelectedByModifier(defaults);
-    setExtraSauce(false);
-    setCustomizing(item);
+    setViewingItem(item);
   };
 
   const toggleOption = (
@@ -104,16 +99,13 @@ export function MenuSection({
     });
   };
 
-  const flatSelectedOptions = useMemo(
-    () => Object.values(selectedByModifier).flat(),
-    [selectedByModifier]
-  );
-
-  const customTotal = useMemo(() => {
-    if (!customizing) return 0;
-    const modSum = flatSelectedOptions.reduce((sum, o) => sum + Number(o.price || 0), 0);
-    return Number((customizing.price + modSum + (extraSauce ? 2 : 0)).toFixed(2));
-  }, [customizing, flatSelectedOptions, extraSauce]);
+  const previewTotal = useMemo(() => {
+    if (!viewingItem) return 0;
+    const modSum = Object.values(selectedByModifier)
+      .flat()
+      .reduce((sum, o) => sum + Number(o.price || 0), 0);
+    return Number((viewingItem.price + modSum).toFixed(2));
+  }, [viewingItem, selectedByModifier]);
 
   return (
     <section id="menu" className="bg-[#FFFCF2] py-12 sm:py-16 lg:py-20">
@@ -123,7 +115,7 @@ export function MenuSection({
             <div className="mb-2.5 text-xs font-extrabold uppercase tracking-[2.5px] text-[#9A6F00]">
               {COPY.menu.eyebrow[lang]}
             </div>
-            <h1 className="text-4xl font-black uppercase leading-tight text-[#111111] sm:text-[52px]">
+            <h1 className="text-4xl font-extrabold uppercase leading-tight text-[#111111] sm:text-[52px]">
               {COPY.menu.heading[lang]}
             </h1>
             <p className="mt-3 max-w-2xl text-sm text-[#666666] sm:text-base">
@@ -164,7 +156,6 @@ export function MenuSection({
           </div>
         </Reveal>
 
-        {/* Category filter tabs */}
         <div
           role="tablist"
           aria-label={lang === "ar" ? "فئات القائمة" : "Menu categories"}
@@ -205,7 +196,6 @@ export function MenuSection({
           })}
         </div>
 
-        {/* Grouped Menu Sections */}
         {groupedSections.length === 0 ? (
           <div className="border border-[#EEEEEE] bg-white p-10 text-center text-sm font-bold text-[#666666]">
             {lang === "ar"
@@ -219,7 +209,7 @@ export function MenuSection({
                 <div className="mb-5 flex items-center justify-between border-b border-[#EAEAEA] pb-3">
                   <div className="flex items-center gap-3">
                     <span className="h-6 w-1.5 bg-[#FDBE13]" />
-                    <h2 className="text-2xl font-black text-[#111111]">
+                    <h2 className="text-2xl font-extrabold text-[#111111]">
                       {group.category.name[lang]}
                     </h2>
                   </div>
@@ -284,38 +274,22 @@ export function MenuSection({
 
                           <div className="mt-4 flex items-center justify-between border-t border-[#F2F2F2] pt-4">
                             <div>
-                              <span className="text-xl font-black text-[#111111]">{item.price}</span>{" "}
-                              <span className="text-xs font-extrabold text-[#9A6F00]">
+                              <span className="text-xl font-extrabold text-[#111111]">{item.price}</span>{" "}
+                              <span className="text-xs font-bold text-[#9A6F00]">
                                 {COPY.menu.sar[lang]}
                               </span>
                             </div>
 
-                            <div className="flex items-center gap-1.5">
-                              {hasModifiers && (
-                                <button
-                                  type="button"
-                                  disabled={item.outOfStock}
-                                  onClick={() => openCustomize(item)}
-                                  aria-label={COPY.menu.customize[lang]}
-                                  className="inline-flex h-9 w-9 items-center justify-center border border-[#DDDDDD] bg-white text-[#333333] transition hover:border-[#111111] disabled:opacity-40"
-                                >
-                                  <SlidersHorizontal className="h-4 w-4" />
-                                </button>
-                              )}
+                            {hasModifiers && (
                               <button
                                 type="button"
-                                disabled={item.outOfStock}
-                                onClick={() =>
-                                  hasModifiers
-                                    ? openCustomize(item)
-                                    : onAddToCart(item, { selectedOptions: [], extraSauce: false })
-                                }
-                                className="inline-flex items-center gap-1.5 bg-[#111111] px-4 py-2 text-[11px] font-black text-white transition hover:bg-[#FDBE13] hover:text-[#111111] disabled:cursor-not-allowed disabled:opacity-40"
+                                onClick={() => openOptions(item)}
+                                className="inline-flex items-center gap-1.5 border border-[#DDDDDD] bg-white px-3.5 py-2 text-[11px] font-bold text-[#333333] transition hover:border-[#FDBE13] hover:bg-[#FFFDF4] hover:text-[#111111]"
                               >
-                                <Plus className="h-3.5 w-3.5" />
-                                <span>{COPY.menu.addToTray[lang]}</span>
+                                <SlidersHorizontal className="h-3.5 w-3.5 text-[#9A6F00]" />
+                                <span>{COPY.menu.viewOptions[lang]}</span>
                               </button>
-                            </div>
+                            )}
                           </div>
                         </div>
                       </article>
@@ -328,9 +302,9 @@ export function MenuSection({
         )}
       </div>
 
-      {/* Modifiers Modal */}
+      {/* Options & Price Preview Modal (No Cart) */}
       <AnimatePresence>
-        {customizing && (
+        {viewingItem && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -345,15 +319,16 @@ export function MenuSection({
             >
               <div className="relative h-44 w-full shrink-0 bg-[#111111]">
                 <MenuImage
-                  src={customizing.image}
-                  fallbackSrc={getFallbackFoodImage(customizing)}
-                  alt={customizing.name[lang]}
+                  src={viewingItem.image}
+                  fallbackSrc={getFallbackFoodImage(viewingItem)}
+                  alt={viewingItem.name[lang]}
                   sizes="512px"
                   className="object-cover"
                 />
                 <button
                   type="button"
-                  onClick={() => setCustomizing(null)}
+                  onClick={() => setViewingItem(null)}
+                  aria-label={lang === "ar" ? "إغلاق" : "Close"}
                   className="absolute end-3 top-3 inline-flex h-9 w-9 items-center justify-center bg-black/75 text-white"
                 >
                   <X className="h-4 w-4" />
@@ -361,18 +336,18 @@ export function MenuSection({
               </div>
 
               <div className="flex-1 overflow-y-auto p-6">
-                <h3 className="text-xl font-black text-[#111111]">
-                  {customizing.name[lang]}
+                <h3 className="text-xl font-extrabold text-[#111111]">
+                  {viewingItem.name[lang]}
                 </h3>
-                <p className="mt-1 text-xs text-[#666666]">{customizing.description[lang]}</p>
+                <p className="mt-1 text-xs text-[#666666]">{viewingItem.description[lang]}</p>
 
                 <div className="mt-5 space-y-5">
-                  {(customizing.modifiers ?? []).map((mod) => {
+                  {(viewingItem.modifiers ?? []).map((mod) => {
                     const selected = selectedByModifier[mod.id] ?? [];
                     return (
                       <div key={mod.id} className="border-t border-[#EEEEEE] pt-4">
                         <div className="mb-2.5 flex items-center justify-between">
-                          <span className="text-xs font-black text-[#111111]">
+                          <span className="text-xs font-extrabold text-[#111111]">
                             {mod.name[lang]}
                           </span>
                           {mod.required && (
@@ -399,7 +374,7 @@ export function MenuSection({
                                 } disabled:opacity-40`}
                               >
                                 <span>{opt.name[lang]}</span>
-                                <span className="font-black text-[#9A6F00]">
+                                <span className="font-extrabold text-[#9A6F00]">
                                   {opt.price > 0
                                     ? `+${opt.price} ${COPY.menu.sar[lang]}`
                                     : lang === "ar"
@@ -413,43 +388,24 @@ export function MenuSection({
                       </div>
                     );
                   })}
-
-                  <label className="flex cursor-pointer items-center justify-between border border-[#EAEAEA] bg-[#FAFAFA] p-3.5 hover:border-[#FDBE13]">
-                    <div>
-                      <span className="block text-xs font-bold text-[#111111]">
-                        {lang === "ar" ? "إضافة صوص هلا إضافي" : "Add Extra Hala Sauce"}
-                      </span>
-                      <span className="text-[11px] font-semibold text-[#9A6F00]">
-                        +2 {COPY.menu.sar[lang]}
-                      </span>
-                    </div>
-                    <input
-                      type="checkbox"
-                      checked={extraSauce}
-                      onChange={(e) => setExtraSauce(e.target.checked)}
-                      className="h-4 w-4 accent-[#111111]"
-                    />
-                  </label>
                 </div>
               </div>
 
-              <div className="border-t border-[#EEEEEE] bg-white p-5">
+              <div className="flex items-center justify-between border-t border-[#EEEEEE] bg-white p-5">
+                <div>
+                  <span className="block text-[11px] font-bold text-[#777777]">
+                    {lang === "ar" ? "السعر الإجمالي" : "Estimated Price"}
+                  </span>
+                  <span className="text-xl font-extrabold text-[#111111]">
+                    {previewTotal} {COPY.menu.sar[lang]}
+                  </span>
+                </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    onAddToCart(customizing, {
-                      selectedOptions: flatSelectedOptions,
-                      extraSauce,
-                    });
-                    setCustomizing(null);
-                  }}
-                  className="flex w-full items-center justify-center gap-2 bg-[#FDBE13] py-3.5 text-xs font-black text-[#111111] transition hover:bg-[#e5aa09]"
+                  onClick={() => setViewingItem(null)}
+                  className="bg-[#111111] px-6 py-3 text-xs font-extrabold text-[#FDBE13] transition hover:bg-[#FDBE13] hover:text-[#111111]"
                 >
-                  <span>{COPY.menu.addToTray[lang]}</span>
-                  <span>•</span>
-                  <span>
-                    {customTotal} {COPY.menu.sar[lang]}
-                  </span>
+                  {lang === "ar" ? "إغلاق" : "Close"}
                 </button>
               </div>
             </motion.div>

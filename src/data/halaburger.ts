@@ -49,15 +49,14 @@ export const COPY = {
     menu: { ar: "قائمة الطعام", en: "Menu" },
     branches: { ar: "مواقع الفروع", en: "Branches" },
     contact: { ar: "تواصل معنا", en: "Contact Us" },
-    orderNow: { ar: "سلة الطلب", en: "Order Tray" },
   },
   hero: {
     pill: {
       ar: "منذ ٢٠١٥ • الرياض | www.halaburger.com",
       en: "SINCE 2015 • RIYADH | WWW.HALABURGER.COM",
     },
-    titleLine1: { ar: "هلا", en: "HALA" },
-    titleHighlight: { ar: "بالطعم.", en: "SMASH." },
+    titleLine1: { ar: "برجر", en: "A BURGER" },
+    titleHighlight: { ar: "يهلّي بك", en: "THAT WELCOMES YOU." },
     subtitle: {
       ar: "مطعم برجر سعودي انطلق في الرياض عام ٢٠١٥ — نقدم برجر السماش من لحم البلاك أنجوس، دجاج ناشفيل كريسبي، مع كاش باك ١٥٪ عبر موقعنا وتطبيقنا.",
       en: "Born in Riyadh in 2015 — serving Black Angus smash burgers, Nashville crispy chicken, pressed flat burgers, and 15% wallet cashback on direct orders.",
@@ -107,8 +106,7 @@ export const COPY = {
     },
     allLabel: { ar: "الكل", en: "All" },
     spicyOnly: { ar: "السبايسي فقط", en: "Spicy Only" },
-    addToTray: { ar: "أضف للطلب", en: "Add to Order" },
-    customize: { ar: "تخصيص", en: "Customize" },
+    viewOptions: { ar: "عرض الخيارات", en: "View Options" },
     outOfStock: { ar: "غير متوفر حالياً", en: "Out of Stock" },
     cashbackTag: { ar: "١٥٪ كاش باك", en: "15% Cashback" },
     sar: { ar: "ر.س", en: "SAR" },
@@ -354,33 +352,6 @@ export const COPY = {
       en: "Download the official Hala Burger app on iOS and Android or order via www.halaburger.com for curbside pickup, fast Riyadh delivery, and 15% wallet cashback.",
     },
     alsoOn: { ar: "متوفر أيضاً عبر شركاء التوصيل:", en: "Also available on delivery partners:" },
-  },
-  cart: {
-    title: { ar: "سلة طلبك", en: "Your Order Tray" },
-    empty: {
-      ar: "السلة فارغة حالياً — أضف أي سماش برجر أو بوكس لتبدأ طلبك.",
-      en: "Your tray is empty — add any smash burger or party box to start your order.",
-    },
-    pickup: { ar: "استلام بالسيارة / الفرع", en: "Curbside / Pickup" },
-    delivery: { ar: "توصيل الرياض", en: "Riyadh Delivery" },
-    subtotal: { ar: "المجموع الفرعي", en: "Subtotal" },
-    deliveryFee: { ar: "رسوم التوصيل", en: "Delivery Fee" },
-    total: { ar: "الإجمالي (شامل الضريبة)", en: "Total (VAT Included)" },
-    cashbackHint: {
-      ar: "كاش باك ١٥٪ متوقع لمحفظتك:",
-      en: "Est. 15% Wallet Cashback:",
-    },
-    minOrderWarn: {
-      ar: "الحد الأدنى للتوصيل لهذا الفرع:",
-      en: "Branch minimum order for delivery:",
-    },
-    checkout: { ar: "تأكيد الطلب التجريبي", en: "Place Local Preview Order" },
-    officialCheckout: { ar: "أكمل الطلب الرسمي على halaburger.com", en: "Order Live on halaburger.com" },
-    confirmedTitle: { ar: "تم تأكيد الطلب!", en: "Order Confirmed!" },
-    confirmedBody: {
-      ar: "رقم طلبك المرجعي:",
-      en: "Your reference order #",
-    },
   },
   footer: {
     rights: {

@@ -12,7 +12,6 @@ export default function MenuPage() {
     activeBranch,
     loadingMenu,
     handleBranchChange,
-    addToCart,
   } = useSite();
 
   return (
@@ -23,8 +22,7 @@ export default function MenuPage() {
       branches={branches}
       activeBranch={activeBranch}
       loadingMenu={loadingMenu}
-      onSelectBranch={(id) => handleBranchChange(id, false)}
-      onAddToCart={addToCart}
+      onSelectBranch={handleBranchChange}
     />
   );
 }
